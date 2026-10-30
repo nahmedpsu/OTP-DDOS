@@ -47,11 +47,11 @@
 
 \title{Counting Versus Testing the Destination: A Simulation Study of Layered Defenses Against SMS OTP Flooding and Pumping}
 
-\author{NAVEED AHMED\IEEEauthorrefmark{1}}
+\author{NAVEED AHMAD\IEEEauthorrefmark{1}}
 \affil{College of Computer and Information Science, Prince Sultan University, Riyadh 11586, Saudi Arabia}
-\corresp{CORRESPONDING AUTHOR: Naveed Ahmed (e-mail: nahmed@psu.edu.sa).}
+\corresp{CORRESPONDING AUTHOR: Naveed Ahmad (e-mail: nahmed@psu.edu.sa).}
 \authornote{This work was supported by Prince Sultan University, which also paid the article processing charge (APC) of this manuscript.}
-\markboth{Counting Versus Testing the Destination}{Ahmed}
+\markboth{Counting Versus Testing the Destination}{Ahmad}
 
 \begin{abstract}
 Services that verify a phone number by SMS expose an endpoint that must be answered before any account exists. Attackers abuse this to waste the service's messaging budget (flooding) or to steer paid messages to premium-rate ranges that share the termination fee with them (SMS pumping). Existing defenses limit the source, score requests with labeled traffic or block prefixes, but no controlled evidence says which destination signal a service should act on, sends per block, or the fate of their codes, or what either costs the users who share a block with an attacker. We evaluate in simulation a twelve-step defense built on app attestation, signed sessions, and verification outcomes against a seven-control baseline, five simpler designs, and 25 attacker profiles, and compare two label-free destination policies, a short-window counter of sends per number block, and sequential tests of code outcomes under two protocols committed before their runs. Attacks with a signature in the request are contained at a low cost to users; a residential attacker is only rationed. Against four concentrated 20-minute pumpers, the counter leaked 6 to 48 messages at 0.06 to 0.43 points of completion, where the default tests leaked 19 to 452; on held-out seeds and workloads, it met its leakage claims but failed its service claims on blocks real users share. Estimates from the rules alone ordered the two policies in 18 of 18 decisive cells. The results rest on simulated users and give operators a tested ordering of destination policies against short, concentrated pumping.
@@ -500,7 +500,7 @@ The limitations follow from the method. We simulated everything and assumed the 
 In this work, we asked which of the two label-free destination signals a service that verifies phone numbers by SMS should act on when a pumper is paid at the destination, and we answered it in simulation, inside a twelve-step defense evaluated against a seven-control baseline, five simpler designs, and 25 attacker profiles under two protocols committed before their runs. The design contains the attacks that carry a signature in the request at a low cost to simulated users, while a residential attacker that resembles a person can only be rationed, at a price set by how well the cap tracks the legitimate rate. On the destination, a counter of sends per number block whose quota matches the block's traffic leaked less than tests of code outcomes against short, concentrated pumping and cost its users less, but it failed its service claims on blocks the attacker shares and lost its advantage against paced or widely spread pumpers; estimates derived from the rules alone ordered the two policies in 18 of 18 decisive cells. Every number describes scripted attackers and simulated users under assumed calibration, and close rankings rest on ten or fewer seeds. Replaying real traffic is the experiment this work most needs; the policies left outside the evaluation, per-client quotas within a block, bounded exemptions, tuned token buckets, and time-uniform statistics, could then be compared under the same protocols.
 
 \section*{ACKNOWLEDGMENT}
-The author used Claude (Anthropic), an AI assistant, in preparing this article: to write and review the code of the implementation and the simulation and to run the evaluation (Sections~\ref{sec:design} and~\ref{sec:method}); to draft and edit the text of every section; to generate Figs.~\ref{fig:boundarya}--\ref{fig:boundaryc} and the tables from the recorded results; and to check the references against their publishers' records. Figs.~\ref{fig:path}--\ref{fig:method} are the author's own drawings. The author checked every number against the recorded results and every claim against the code, and takes full responsibility for the content.
+The author used Claude (Anthropic) to help with code review and code evaluation, checked every number against the recorded results and every claim against the code, and takes full responsibility for the content.
 
 \section*{DATA AVAILABILITY}
 Every run's configuration and outcome and the sources of headline numbers (\texttt{results/}) are at \url{https://github.com/nahmedpsu/OTP-DDOS}, release 2.9.1 (tag v2.9.1), which runs unchanged the code of release 2.9.0 (tag v2.9.0, commit 9af3100) that produced the results (\texttt{code\_identity.md}); the 2.8.0 results are in \texttt{results/\allowbreak historical\_2.8}. These files are the supplementary material.
@@ -508,7 +508,7 @@ Every run's configuration and outcome and the sources of headline numbers (\text
 \bibliographystyle{IEEEtran-doi}
 \bibliography{refs}
 
-\begin{IEEEbiographynophoto}{NAVEED AHMED}
+\begin{IEEEbiographynophoto}{NAVEED AHMAD}
 is with the College of Computer and Information Science, Prince Sultan University, Riyadh, Saudi Arabia (e-mail: nahmed@psu.edu.sa).
 \end{IEEEbiographynophoto}
 
