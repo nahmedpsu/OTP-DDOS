@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.10.0 (2026-11-25)
+
+Post-decision review studies. The manuscript was rejected by IEEE OJ-COMS; the reviewers asked for an
+external baseline, sensitivity analyses, evidence for the assumptions, the attacker's capability and
+damage quantified, and larger scale. This release adds what the new studies need, a third protocol
+committed before their runs, and the studies themselves. **No earlier result changes**: every addition is
+off by default and dropped from the spec key at its default, so every earlier spec hash is unchanged, and
+`scripts/check_reproduction.py` replays a stratified sample of recorded runs with identical fields.
+
+- **External baseline** (`block_count_mode = 'quarantine'`, `pipeline.py`): the prefix quarantine of
+  Zaliskyi and Odarchenko (2026). Fixed, clock-aligned five-minute windows per prefix
+  (`block_quarantine_digits`, 9 as published or 8 for our block); the send that would exceed the threshold
+  is refused and quarantines the prefix for `block_quarantine_s` (24 h), with no exemption.
+- **Device farm with valid app attestation** (`AttackerSpec.attested`): an iOS app session bought with a
+  valid attestation, no CAPTCHA, no web checks.
+- **Operational faults** (`SimSpec.receipt_loss`, `receipt_lag_mean_s`, `event_jitter_s`): vendor
+  callbacks lost, late (exponential lag) or processed out of order (uniform jitter on receipts and code
+  entries), drawn from a fourth random stream so the offered workload is unchanged. The users' own funnel
+  follows what reached the phone, not the callback.
+- **Per-send log** (`SimSpec.dump_requests`) for the face-validation statistics, reduced to three
+  statistics per run before the runs are recorded.
+- **Third protocol** (`config/review_protocol.json`), studies X0-X9 (`src/otp_guard/evaluation/review_study.py`),
+  `scripts/run_review_studies.py` and `scripts/analyse_review_studies.py`; tests in
+  `tests/unit/test_review_2_10.py`.
+
 ## 2.9.1 (2026-10-05)
 
 Eighth-round review (minor revision). **No simulated result changes**: every result was produced by

@@ -587,9 +587,14 @@ class Pipeline:
 
     BUCKET = "otp:blockbucket:"
 
+    QUARANTINE = "otp:quarantine:"
+
     def block_count_key(self, mobile):
         if self.cfg.block_count_mode == "token_bucket":
             return self.BUCKET + mobile[:self.cfg.destination_block_digits]
+        if self.cfg.block_count_mode == "quarantine":
+            _, window = self.cfg.block_count_limit
+            return f"otp:qwin:{mobile[:self.cfg.block_quarantine_digits]}:{int(self.clock.now() // window)}"
         return "otp:blockcount:" + mobile[:self.cfg.destination_block_digits]
 
     def block_count(self, mobile):
@@ -600,6 +605,8 @@ class Pipeline:
         """Read only (Step 5): None below the limit, 1 past it, 2 past twice the limit (or, for the token
         bucket, the first bucket empty / both empty). The decision that counts is the reservation's."""
         limit, _ = self.cfg.block_count_limit
+        if self.cfg.block_count_mode == "quarantine":
+            return 2 if self.store.exists(self.QUARANTINE + mobile[:self.cfg.block_quarantine_digits]) else None
         if self.cfg.block_count_mode == "token_bucket":
             a, b = self._bucket_levels(self.store.get(self.block_count_key(mobile)), self.clock.now())
             return None if a >= 1 else (1 if b >= 1 and self.cfg.block_count_action != "refuse" else 2)
@@ -664,6 +671,15 @@ class Pipeline:
         history is exempt from the graded caps but still counted."""
         limit, window = self.cfg.block_count_limit
         key = self.block_count_key(req.mobile)
+        if self.cfg.block_count_mode == "quarantine":
+            # the external baseline: a fixed-window count per prefix; the send that would cross the threshold is
+            # refused and starts the prefix's quarantine (every request refused, verified history included)
+            qkey = self.QUARANTINE + req.mobile[:self.cfg.block_quarantine_digits]
+            if self.store.exists(qkey) or not self.store.try_reserve(key, 1, limit, window):
+                self.store.setnx(qkey, self.clock.now(), int(self.cfg.block_quarantine_s))
+                return "refused"
+            req.number_claims.append((key, 1))
+            return "ok"
         if self.cfg.block_count_mode == "token_bucket":
             kg = self.cfg.block_count_action != "refuse" and self.is_known_good(req)
             tier = self._bucket_take(key, kg, "challenge_passed" in req.signals)

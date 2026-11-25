@@ -13,10 +13,21 @@ from .provenance import code_hash
 from .sim import run_sim
 
 
+# Fields added in 2.10.0, dropped from the key while at their defaults so that every earlier run keeps its spec hash.
+NEW_SIM_FIELDS = {"receipt_loss": 0.0, "receipt_lag_mean_s": 0.0, "event_jitter_s": 0.0, "dump_requests": False}
+NEW_ATTACKER_FIELDS = {"attested": False}
+
+
 def spec_key(spec):
     d = asdict(spec)
     d.pop("seed")
     d["features"] = sorted(d["features"])
+    for f, off in NEW_SIM_FIELDS.items():
+        if d.get(f) == off:
+            d.pop(f, None)
+    for f, off in NEW_ATTACKER_FIELDS.items():
+        if d["attacker"].get(f) == off:
+            d["attacker"].pop(f, None)
     return json.dumps(d, sort_keys=True, default=str)
 
 

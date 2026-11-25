@@ -132,6 +132,15 @@ class Config:
                                             # tokens a second up to block_bucket_burst (rate and burst set separately,
                                             # as in RFC 2697); graded: a second bucket of the same size serves solved challenges
     block_bucket_burst: int = None          # token bucket capacity (None: the limit)
+                                            # 'quarantine' (2.10.0): the external baseline of Zaliskyi and Odarchenko (2026):
+                                            # sends counted per prefix in fixed, clock-aligned windows of block_count_limit[1]
+                                            # seconds; the send that would exceed block_count_limit[0] in a window puts the
+                                            # prefix in quarantine for block_quarantine_s, during which every request to it is
+                                            # refused (no exemption). Their prefix is a number less its last three digits:
+                                            # block_quarantine_digits = 9 for twelve-digit numbers (a key of its own, so the
+                                            # reputation keys that destination_block_digits sets are not changed by it)
+    block_quarantine_s: int = 86400
+    block_quarantine_digits: int = 9
     budget_hard_ceiling: bool = True        # no SMS at all beyond the hourly budget; reserved atomically before sending
     sms_text_template: str = "Your verification code is {code}"
     # Delivery receipts. With receipts on, a send counts as failed for reputation only after the

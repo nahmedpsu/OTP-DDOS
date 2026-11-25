@@ -1,0 +1,231 @@
+{
+  "name": "Post-decision review studies (release 2.10.0)",
+  "written": "2026-11-25, after the IEEE OJ-COMS decision and with every earlier result known; committed (release 2.10.0) before any of the runs below. A smoke run with one seed and shortened runs was used only to test the scripts end to end; its outputs were discarded.",
+  "purpose": "Answer the reviewers' requests that need new evidence: an external baseline on the same traffic, sensitivity of the tests' parameters and of the user model, destination-key granularity, non-stationary traffic, day-long and larger-scale attacks with their cost, attackers outside the selection set, stronger attackers (valid app attestation, trust building against bounded exemptions), operational faults (lost, late and out-of-order vendor callbacks) and face validation against published statistics.",
+  "status_of_the_evidence": "Confirmatory only in a narrow sense: every policy of the earlier protocols is frozen as selected in 2.7.0 and re-confirmed in 2.9.0, nothing is re-tuned, and every study runs on seeds never used before. The studies were designed knowing the earlier results, so they are not blind to them; the external baseline is the one setting selected here, with the matched comparison's own rule on its own tuning seeds.",
+  "frozen_policies": {
+    "none": "no destination policy",
+    "sequential T1000 c1": "the default sequential tests",
+    "sequential T300 c0": "the sequential setting selected at the service target (2.7.0)",
+    "counter graded 4/10 min": "the counter selected at 200 blocks (2.7.0), the principal counter of config/counter_protocol.json",
+    "counter graded 160/day": "the daily counter selected at 200 blocks",
+    "counter 4/10 min + sequential": "the counter and the default tests together (exploratory in config/counter_protocol.json)"
+  },
+  "external_baseline": {
+    "source": "Zaliskyi and Odarchenko, Science-Based Technologies 69(1), 2026: per-prefix counts of A2P sends in fixed or rolling five-minute windows; a prefix that crosses its threshold is quarantined for 24 hours. Their prefix is a number less its last three digits.",
+    "implementation": "block_count_mode = 'quarantine' (src/otp_guard/pipeline.py): fixed, clock-aligned five-minute windows; the send that would exceed the threshold is refused and puts the prefix in quarantine for 86 400 s, during which every request to it is refused (no exemption, as in the original). The unique-recipient variant is not implemented: in our traffic almost every send goes to a distinct number, so it would count the same thing.",
+    "prefixes": {
+      "published": 9,
+      "our block": 8
+    },
+    "grid_thresholds_per_5_min": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      12,
+      16
+    ],
+    "tuning": "the matched comparison's tuning stage (config/evaluation_protocol.json): 24-hour legitimate-only runs at 200 blocks, 65 % conversion, seeds 100-102; 20-minute attack runs against its four concentrated pumpers, seeds 100-102",
+    "selection_rule": "per prefix length: among settings whose tuning completion is at least the recorded service target (results/evaluation.json, matched.selection['200'].service_target_completion_pct, 63.95 %), the least leakage summed over the four pumpers (sum of per-attacker means); ties to the higher completion. If no setting meets the target, the one with the highest completion.",
+    "evaluation": "the matched comparison's evaluation stage: seeds 0-9, 24-hour legitimate runs at 65 % and 80 % conversion on 200 blocks, attack runs against the four pumpers; the no-policy arm is rerun for the paired benign cost"
+  },
+  "seeds": {
+    "external_baseline_tuning": [
+      100,
+      101,
+      102
+    ],
+    "external_baseline_evaluation": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "review": [
+      7000,
+      7001,
+      7002,
+      7003,
+      7004,
+      7005,
+      7006,
+      7007,
+      7008,
+      7009
+    ],
+    "review_long": [
+      7000,
+      7001,
+      7002,
+      7003,
+      7004
+    ],
+    "validation": [
+      7000,
+      7001,
+      7002
+    ],
+    "note": "Seeds 7000-7009 were never used before this protocol."
+  },
+  "studies": {
+    "X0_external_baseline": "tuning and evaluation as above",
+    "X1_test_parameters": {
+      "question": "R1.1, R2: how the tests' assumed probabilities change detection and false alarms; and the tests with parameters matched to the traffic, as the counter's quota is",
+      "settings (on the default T1000 c1 unless named)": {
+        "default": "p_l 0.8, p_a 0.1, q_l 0.2, q_a 0.9",
+        "p_l 0.65": {
+          "sprt_legit_conversion": 0.65
+        },
+        "p_l 0.9": {
+          "sprt_legit_conversion": 0.9
+        },
+        "p_a 0.05": {
+          "sprt_attack_conversion": 0.05
+        },
+        "p_a 0.3": {
+          "sprt_attack_conversion": 0.3
+        },
+        "q_l 0.4": {
+          "sprt_legit_fast": 0.4
+        },
+        "q_a 0.7": {
+          "sprt_attack_fast": 0.7
+        },
+        "matched to the traffic": "p_l 0.65 (the simulated conversion) and q_l measured from the simulated population (recalibrate_speed)",
+        "matched to the traffic, T300 c0": "the same with threshold 300 and no credit"
+      },
+      "runs": "attack: the four pumpers, 20 minutes, the matched comparison's attack-run setup, review seeds; legitimate-only: 6 hours at 200 blocks, 65 % and 80 % conversion, review seeds, with the no-policy arm for the paired cost",
+      "analytic": "20 000 Monte Carlo trials per cell of the two statistics alone: sends to the first verdict for a carrier verifying 0, 30 or 60 % of codes slowly or all instantly, and the probability of a verdict within 30 and 144 legitimate sends at 50, 65 and 80 % conversion"
+    },
+    "X2_user_model": {
+      "question": "R1.2, R3.3: sensitivity of the user model, one parameter at a time around the base (65 % conversion, 22 s median entry, 20 % autofill, 70 % WhatsApp, 90 % challenge completion)",
+      "variants": {
+        "conversion": [
+          0.5,
+          0.8
+        ],
+        "median entry s": [
+          10,
+          60,
+          120
+        ],
+        "autofill": [
+          0.0,
+          0.5
+        ],
+        "WhatsApp": [
+          0.0,
+          0.35,
+          0.9
+        ],
+        "challenge completion": [
+          0.7
+        ]
+      },
+      "arms": [
+        "none",
+        "sequential T1000 c1",
+        "sequential T300 c0",
+        "counter graded 4/10 min"
+      ],
+      "runs": "legitimate-only 6 hours at 200 blocks; and the never-verifying pumper on three blocks real users share (60 minutes, warm-up 30); review seeds"
+    },
+    "X3_granularity": {
+      "question": "R1.5, R3.4: the destination key at 7, 8 and 9 digits (100 000, 10 000 and 1 000 numbers) against pumpers whose ranges are 7, 8 or 9 digits",
+      "arms": "none, sequential T1000 c1 and counter graded 4/10 min at each key; at 9 digits also the counter scaled to the key's traffic (4 per 100 minutes)",
+      "runs": "never-verifying and human-like pumpers on three ranges, 20 minutes, warm-up 30, legitimate traffic on 200 blocks; legitimate-only 6 hours; review seeds"
+    },
+    "X4_traffic_shape": {
+      "question": "R2: non-stationary legitimate traffic",
+      "shapes": {
+        "flat": "constant rate",
+        "diurnal": "hourly multipliers of a typical day (mean 1, trough 0.2, peak 1.6), from midnight",
+        "diurnal with campaigns": "the diurnal day with two one-hour sign-up campaigns at four times the rate, at 11:00 and 20:00"
+      },
+      "arms": [
+        "none",
+        "sequential T1000 c1",
+        "sequential T300 c0",
+        "counter graded 4/10 min",
+        "external baseline (9-digit prefix, as selected in X0)"
+      ],
+      "runs": "24-hour legitimate-only runs at 200 blocks, long seeds; and the never-verifying pumper on three shared blocks for 60 minutes with the legitimate rate at 1, 1.6 (the diurnal peak) and 4 times (a campaign) the base, review seeds"
+    },
+    "X5_day_long_attacks": {
+      "question": "R2, editor: what an attack costs over a day",
+      "attackers": [
+        "concentrated never-verifying",
+        "concentrated human-like",
+        "spread over 30 blocks, never verifies",
+        "paced to the quota over 30 blocks",
+        "trust building then flooding, concentrated"
+      ],
+      "arms": [
+        "none",
+        "sequential T1000 c1",
+        "counter graded 4/10 min",
+        "counter 4/10 min + sequential",
+        "external baseline (9-digit prefix)"
+      ],
+      "runs": "24-hour attacks after a 30-minute warm-up, legitimate traffic on 200 blocks, long seeds; leakage per day and its price at the calibrated retail price, and the paired cost to all users"
+    },
+    "X6_scale": {
+      "question": "R2: ten times the deployment (200 legitimate requests a minute over 2 000 blocks, the same traffic per block; hourly budget ten times larger)",
+      "arms": [
+        "none",
+        "sequential T1000 c1",
+        "counter graded 4/10 min",
+        "external baseline (9-digit prefix)"
+      ],
+      "runs": "the four pumpers for 20 minutes (warm-up 30) and legitimate-only 6 hours, long seeds"
+    },
+    "X7_unseen_attackers": {
+      "question": "R2: attackers outside the selection set",
+      "attackers": [
+        "verifies 30 % after 30 s",
+        "verifies 90 % after 30 s",
+        "verifies 30 % within 1 s",
+        "verifies 90 % after 10 s",
+        "never verifies, 10 blocks",
+        "never verifies, 5 a minute",
+        "never verifies, 120 a minute",
+        "buys challenges and verifies 60 % after 30 s"
+      ],
+      "arms": [
+        "none",
+        "sequential T1000 c1",
+        "sequential T300 c0",
+        "counter graded 4/10 min",
+        "counter graded 160/day",
+        "counter 4/10 min + sequential",
+        "external baseline (9-digit prefix)"
+      ],
+      "runs": "the matched comparison's attack-run setup, review seeds"
+    },
+    "X8_assumptions_and_faults": {
+      "attestation": "R2: a device farm with valid app attestation against the CAPTCHA farm and the spoofed header, v2 default, 20 minutes, review seeds, with source caps lifted (behavioural layers only) and with them on",
+      "exemptions": "R1.7: trust-building pumpers (concentrated, random numbers, long) against the counter alone and with a per-(source, country) budget of 2, 4 and 8 exempt requests a minute; legitimate-only 6 hours for the budgets' cost to returning users; review seeds",
+      "faults": "R1.8, R1.10, R2: lost callbacks (10 %, 30 %), late callbacks (exponential, mean 30 s, 120 s) and out-of-order processing (uniform jitter up to 5 s, 30 s), one at a time, for sequential T1000 c1, sequential T300 c0 and counter graded 4/10 min: three pumpers (never, instantly, human-like) 20 minutes and legitimate-only 6 hours, review seeds"
+    },
+    "X9_face_validation": {
+      "question": "R2: do the generator's outputs show the signatures that Huh et al. (USENIX Security 2025) report from real logs?",
+      "statistics": [
+        "share of requests sent to prefixes with no verified code in the run",
+        "share of requests from identities with at most four requests",
+        "share of requests to prefixes with more than 30 distinct numbers"
+      ],
+      "runs": "the v1 baseline, which sends nearly every request, so that the sends logged approximate the requests the generator offers: legitimate-only 24 hours at 200 blocks and uniform; 20-minute attacks by the four pumpers, the CAPTCHA farm and a pumper spread over 30 blocks; 24-hour attacks by the never-verifying and the human-like pumper (after a 30-minute warm-up, legitimate traffic on 200 blocks), so that the per-day statistics are taken over a day; validation seeds; per-send logs (dump_requests), reduced to the three statistics per run and population",
+      "caveat": "a check that the generator reproduces published signatures, not a validation against real traffic"
+    }
+  },
+  "analysis": "Means with 95 % percentile-bootstrap intervals over seeds; paired differences per seed; attributable loss against the no-policy arm on the same offered trace. Intervals describe variation under the generator, not uncertainty about real traffic. Every cell is reported; there are no claims with pass criteria in this protocol."
+}

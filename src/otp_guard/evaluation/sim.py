@@ -105,6 +105,8 @@ class AttackerSpec:
                                        # if any, else the legitimate block set); needs 8-digit ranges
     quota: tuple = None                # (sends, window_s): a quota-aware pumper that knows the destination counter and
                                        # sends at most this many per block per window, moving to another of its blocks
+    attested: bool = False             # a device farm with genuine (or rooted, undetected) app attestation: an iOS app
+                                       # session bought with a valid attestation, no CAPTCHA gate, no web checks (2.10.0)
 
 
 @dataclass
@@ -186,6 +188,15 @@ class SimSpec:
     profile_rate_multiple: float = 1.0  # legitimate rate in those weeks relative to the attack week (a stale profile)
     baseline_workers: int = 1           # learned baseline: this many workers tick concurrently
     baseline_restart_min: int = None    # learned baseline: the job process is replaced at this minute (restart)
+    # Operational faults (2.10.0; all off by default, and then dropped from the spec key so earlier runs keep their hashes).
+    # Drawn from their own stream, so the offered workload is unchanged.
+    receipt_loss: float = 0.0           # probability that the vendor never delivers a send's status callback
+    receipt_lag_mean_s: float = 0.0     # mean of an exponential delay of the status callback after delivery
+    event_jitter_s: float = 0.0         # receipts and code entries are processed after a uniform [0, jitter] delay, so
+                                        # the feedback loop may apply a send's events out of order, as concurrent
+                                        # instances can
+    dump_requests: bool = False         # keep one row per SMS send (time, attacker?, number, fingerprint, address,
+                                        # verified?) for the face-validation statistics
 
 
 def cost_model():
@@ -233,6 +244,8 @@ class Simulation:
         self.rng_w = random.Random(spec.seed)                 # workload: the attacker's requests
         self.rng_l = random.Random(f"{spec.seed}:legit")      # workload: legitimate traffic, independent of the attacker
         self.rng_p = random.Random(spec.seed * 1_000_003 + 7)  # policy-dependent decisions
+        self.rng_f = random.Random(f"{spec.seed}:faults")     # operational faults only (2.10.0); unused when they are off
+        self.send_log = {}                                    # dump_requests: log_id -> [t, attacker, number, fp, ip, verified]
         h = Harness(backend=backend)
         self.h = h
         h.cfg.features = spec.features
@@ -561,6 +574,9 @@ class Simulation:
         if ctx["attacker"]:
             if ctx["reuse_session"] and "tok" in st:
                 return st["tok"]
+            if self.spec.attacker.attested:
+                self.attacker_session_attempts += 1
+                return self.h.session("ios", fingerprint=ctx["fp"], age_hours=ctx["age"])[0]
             tok = self.session_through_gate("web", ctx["gate_scores"], fingerprint=ctx["fp"], age_hours=ctx["age"])
             if ctx["fp"] in ("single-client-fp", "bot-browser-profile") and tok is not None:
                 st["tok"] = tok
@@ -568,6 +584,8 @@ class Simulation:
         return self.session_through_gate("web", ctx["gate_scores"], fingerprint=ctx["fp"], age_hours=ctx["age"], attacker=False)
 
     def request_from(self, ctx, session, challenge=False):
+        if ctx["attacker"] and self.spec.attacker.attested:
+            return self.h.app_request(platform="ios", mobile=ctx["mobile"], session=session, valid=True, ip=ctx["ip"])
         kw = dict(session=session, ip=ctx["ip"], mobile=ctx["mobile"], recaptcha=self._token(ctx["recaptcha_score"]))
         if ctx["spoof"]:
             kw.update(header_platform="ios")               # the only thing spoofed: host and session are valid
@@ -602,9 +620,12 @@ class Simulation:
                     self.legit_request(ctx, payload["minute"], resend=True)
                 continue
             ctx = self.ctx_by_log.get(payload["log_id"])
-            if kind == "receipt":
-                fb.on_delivery(payload["log_id"], payload["ok"])
-                if ctx is not None and not ctx["attacker"]:
+            if kind in ("receipt", "arrival"):
+                if kind == "receipt":
+                    fb.on_delivery(payload["log_id"], payload["ok"])
+                # the user's own funnel follows what reached the phone: the receipt when callbacks are faithful,
+                # the arrival event when the 2.10.0 faults may lose, delay or reorder the callback
+                if (kind == "arrival" or payload.get("truth", True)) and ctx is not None and not ctx["attacker"]:
                     if payload["ok"]:
                         ctx["user"]["delivered"] = True
                     elif not ctx["user"]["delivered"]:
@@ -619,6 +640,8 @@ class Simulation:
                         self.phase[ctx["phase"]]["verified"] += 1
                 elif ok:
                     ctx["user"]["completed"] = True
+                if ok and self.spec.dump_requests and payload["log_id"] in self.send_log:
+                    self.send_log[payload["log_id"]][5] = True
         self.h.clock.t = until
 
     def in_outage(self, mobile, minute):
@@ -667,21 +690,43 @@ class Simulation:
         sent = self.h.svc.sender.sent[-1]
         self.ctx_by_log[r.log_id] = ctx
         t_receipt = now + sent.delay + ctx["delivery"]
+        if self.spec.dump_requests:
+            self.send_log[r.log_id] = [round(now, 3), ctx["attacker"], rec["phone_number"], rec.get("fingerprint"), rec.get("ip"), False]
         if ctx["attacker"]:
             if a.fake_failed_receipts:
-                self.push(t_receipt, "receipt", {"log_id": r.log_id, "ok": False})     # billed, delivered, reported failed
+                self._push_receipt(t_receipt, r.log_id, False)                           # billed, delivered, reported failed
                 return
             verify = ctx["verify"] if ctx["verify"] is not None else self._carrier_verifies(ctx, t_receipt)
         else:
             if (self.in_outage(rec["phone_number"], minute) or ctx["lost_on_route"]) and r.channel == "sms":
                 silent = self.in_outage(rec["phone_number"], minute) and self.spec.outage.kind == "silent"
-                self.push(t_receipt, "receipt", {"log_id": r.log_id, "ok": silent})
+                self._push_receipt(t_receipt, r.log_id, silent)
                 return
             verify = ctx["verify"]
-        self.push(t_receipt, "receipt", {"log_id": r.log_id, "ok": True})
+        self._push_receipt(t_receipt, r.log_id, True)
         if verify:
-            self.push(t_receipt + ctx["verify_delay"], "verify",
+            self.push(t_receipt + ctx["verify_delay"] + self._jitter(), "verify",
                       {"sid": rec["session_id"], "log_id": r.log_id, "attacker": ctx["attacker"], "message": sent.text})
+
+    def _jitter(self):
+        j = self.spec.event_jitter_s
+        return self.rng_f.uniform(0.0, j) if j else 0.0
+
+    def _push_receipt(self, t_delivered, log_id, ok):
+        """The vendor's status callback for a send delivered (or lost) at t_delivered. With the operational
+        faults of 2.10.0 it may never arrive, arrive late, or be processed out of order; all off by default,
+        and then this is exactly the earlier push."""
+        s = self.spec
+        faulty = bool(s.receipt_loss or s.receipt_lag_mean_s or s.event_jitter_s)
+        if faulty:
+            self.push(t_delivered, "arrival", {"log_id": log_id, "ok": ok})     # what the recipient's phone sees
+        if s.receipt_loss and self.rng_f.random() < s.receipt_loss:
+            return
+        lag = self.rng_f.expovariate(1.0 / s.receipt_lag_mean_s) if s.receipt_lag_mean_s else 0.0
+        payload = {"log_id": log_id, "ok": ok}
+        if faulty:
+            payload["truth"] = False
+        self.push(t_delivered + lag + self._jitter(), "receipt", payload)
 
     def baseline_tick(self, observed_per_min):
         """The adaptive job of Step 9 at the worker's cadence. 'oracle': told the modelled legitimate
@@ -1001,6 +1046,13 @@ class Simulation:
                         "recalibrate_speed": spec.recalibrate_speed, "captcha_outage": spec.captcha_outage,
                         "outage": asdict(spec.outage) if spec.outage else None,
                         "containment_sustain_min": spec.containment_sustain_min}}
+        if not spec.attacker.attested:
+            out["spec"]["attacker"].pop("attested", None)          # earlier records have no such field
+        for f, off in (("receipt_loss", 0.0), ("receipt_lag_mean_s", 0.0), ("event_jitter_s", 0.0)):
+            if getattr(spec, f) != off:
+                out["spec"][f] = getattr(spec, f)
+        if spec.dump_requests:
+            out["send_log"] = [v for _, v in sorted(self.send_log.items())]
         out.update(self._verdict_estimands())
         if spec.record_requests:
             n = self.n_measured
