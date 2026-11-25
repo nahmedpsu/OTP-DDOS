@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Word version of the manuscript (IEEE OJ-COMS layout: numeric citations, FIGURE/TABLE captions, Roman
-section numbers), built from the same sources as the PDF (main.tex on the journal's IEEEoj.cls template,
-the generated tables, the figures, and the label, citation and bibliography data of the last LaTeX run).
+"""Word version of the manuscript (Elsevier elsarticle layout: numbered references with author names,
+"Table n" above tables and "Fig. n." below figures, sections numbered 1., 1.1., 1.1.1.), built from the
+same sources as the PDF (main.tex, the generated tables, the figures, and the label, citation and
+bibliography data of the last LaTeX run).
 
     latexmk -pdf main.tex          # writes main.aux and main.bbl, which this script reads
     python3 make_docx.py           # writes main.docx
@@ -50,21 +51,26 @@ def labels_and_cites():
     labels = {}
     for m in re.finditer(r"\\newlabel\{([^}]*)\}\{\{([^}]*)\}", aux):
         labels[m.group(1)] = m.group(2)
-    # numeric entries of the cite package: \bibcite{key}{n}
+    # natbib entries of elsarticle-num-names: \bibcite{key}{{n}{year}{{short author}}{{full author list}}}
     cites = {}
-    for m in re.finditer(r"\\bibcite\{([^}]*)\}\{(\d+)\}", aux):
-        cites[m.group(1)] = (int(m.group(2)), "", "")
+    for m in re.finditer(r"\\bibcite\{([^}]*)\}", aux):
+        body, _ = braced(aux, m.end())
+        groups, i = [], 0
+        while i < len(body) and body[i] == "{":
+            g, i = braced(body, i)
+            groups.append(g)
+        num, year, short = groups[0], groups[1], groups[2].strip("{}")
+        cites[m.group(1)] = (int(num), short.replace("~", " ").replace("{\\\"u}", "\u00fc"), year.replace("{}", ""))
     return labels, cites
 
 
 def cite_text(keys, cites, textual=False):
-    """Numeric citations as the IEEE style prints them: [4], [9] in the text, or Huh et al. [4] when the
+    """Numbered citations as elsarticle-num-names prints them: [4, 9] in the text, or Huh et al. [4] when the
     authors are part of the sentence."""
-    items = [cites[k.strip()] for k in keys.split(",")]
-    nums = ", ".join(f"[{n}]" for n, _, _ in items)
+    items = sorted((cites[k.strip()] for k in keys.split(",")), key=lambda x: x[0])
     if textual:
         return " and ".join(f"{a} [{n}]" for n, a, _ in items)
-    return nums
+    return "[" + ", ".join(str(n) for n, _, _ in items) + "]"
 
 
 def table_rows(path):
@@ -86,37 +92,35 @@ def body_latex():
     labels, cites = labels_and_cites()
     s = s[s.index("\\begin{document}") + len("\\begin{document}"):s.index("\\end{document}")]
 
-    # front matter of the IEEEoj.cls template -> title, author, affiliation, corresponding author, first-page
-    # note, abstract, index terms (the dates, DOI and running heads are IEEE's and are left out)
-    def arg(cmd):
-        k = s.index("\\" + cmd + "{")
-        return braced(s, k + len(cmd) + 1)[0]
-    def env(name):
-        return s[s.index("\\begin{" + name + "}") + len(name) + 8:s.index("\\end{" + name + "}")].strip()
-    title, author, affil, corr, note = arg("title"), arg("author"), arg("affil"), arg("corresp"), arg("authornote")
-    abstract, terms = env("abstract"), env("IEEEkeywords")
-    author = re.sub(r"\\IEEEauthorrefmark\{[^}]*\}|\\IEEEmembership\{[^}]*\}", "", author).strip()
-    front = (f"TITLEMARK {title}\n\nAUTHORMARK {author}\n\nAFFILMARK {affil}\n\nCORRMARK {corr}\n\nNOTEMARK {note}\n\n"
-             f"ABSTRACTMARK \\textbf{{ABSTRACT}} {abstract}\n\nKEYWORDSMARK \\textbf{{INDEX TERMS}} {terms}\n\n")
-    i, j = s.index("\\receiveddate"), s.index("\\maketitle") + len("\\maketitle")
-    s = s[:i] + front + s[j:]
-    s = re.sub(r"\\IEEEPARstart\{([^}]*)\}\{([^}]*)\}", r"\1\2", s)
-    s = re.sub(r"\\ojrunningheadset\{[^}]*\}", "", s)
-    # section numbers as the PDF prints them: I. SECTION, A. SUBSECTION, 1) SUB-SUBSECTION
+    # elsarticle front matter -> title, author, affiliation, corresponding author, abstract, keywords
+    fm = s[s.index("\\begin{frontmatter}"):s.index("\\end{frontmatter}") + len("\\end{frontmatter}")]
+    title, _ = braced(fm, fm.index("\\title{") + 6)
+    org = re.search(r"organization=\{([^}]*)\}", fm).group(1)
+    city = re.search(r"city=\{([^}]*)\}", fm)
+    post = re.search(r"postcode=\{([^}]*)\}", fm)
+    country = re.search(r"country=\{([^}]*)\}", fm).group(1)
+    place = ", ".join(x for x in ((city.group(1) + (" " + post.group(1) if post else "")) if city else None, country) if x)
+    email = re.search(r"\\ead\{([^}]*)\}", fm).group(1)
+    author = re.search(r"\\author\[[^\]]*\]\{([^\\}]*)", fm).group(1).strip()
+    abstract = fm[fm.index("\\begin{abstract}") + 16:fm.index("\\end{abstract}")].strip()
+    keywords = re.sub(r"\s*\\sep\s*", "; ", fm[fm.index("\\begin{keyword}") + 15:fm.index("\\end{keyword}")].strip())
+    front = (f"TITLEMARK {title}\n\nAUTHORMARK {author}\\textsuperscript{{*}}\n\n"
+             f"AFFILMARK {org}, {place}\n\nCORRMARK \\textsuperscript{{*}}Corresponding author. E-mail: {email}\n\n"
+             f"ABSTRACTMARK \\textbf{{Abstract}} {abstract}\n\nKEYWORDSMARK \\textit{{Keywords:}} {keywords}\n\n")
+    s = s.replace(fm, front)
+    # section numbers as elsarticle prints them: 1. Section, 1.1. Subsection, 1.1.1. Sub-subsection
     counters = [0, 0, 0]
-    roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
     def number_heading(m):
         level, name = m.group(1), m.group(2)
         if level == "section":
             counters[0] += 1; counters[1] = counters[2] = 0
-            return f"\\section*{{{roman[counters[0] - 1]}. {name.upper()}}}"
+            return f"\\section*{{{counters[0]}. {name}}}"
         if level == "subsection":
             counters[1] += 1; counters[2] = 0
-            return f"\\subsection*{{{chr(64 + counters[1])}. {name.upper()}}}"
+            return f"\\subsection*{{{counters[0]}.{counters[1]}. {name}}}"
         counters[2] += 1
-        return f"\\subsubsection*{{{counters[2]}) {name}}}"
+        return f"\\subsubsection*{{{counters[0]}.{counters[1]}.{counters[2]}. {name}}}"
     s = re.sub(r"\\(section|subsection|subsubsection)\{([^}]*)\}", number_heading, s)
-    s = re.sub(r"\\section\*\{([^}]*)\}", lambda m: m.group(0) if m.group(1)[:1] in "IVX" and ". " in m.group(1) else f"\\section*{{{m.group(1).upper()}}}", s)
 
     # generated tables, figures, layout-only commands
     s = re.sub(r"\\tablerows\{([^}]*)\}", lambda m: table_rows(m.group(1)), s)
@@ -141,8 +145,8 @@ def body_latex():
         num = labels.get(lab.group(1), "?") if lab else "?"
         i = inner.index("\\caption{")
         cap, end = braced(inner, i + 8)
-        # IEEE OJ-COMS captions: "TABLE 1." above the table, "FIGURE 1." below the figure
-        head = f"\\textbf{{TABLE {num}.}} " if env == "table" else f"\\textbf{{FIGURE {num}.}} "
+        # Elsevier captions: "Table 1" on its own line above the table; "Fig. 1." run in below the figure
+        head = f"\\textbf{{Table {num}}} TBLBRK " if env == "table" else f"\\textbf{{Fig. {num}.}} "
         inner = inner[:i] + "\\caption{" + head + cap + "}" + inner[end:]
         return f"\\begin{{{env}}}{inner}\\end{{{env}}}"
     s = re.sub(r"\\begin\{(table|figure)\}(.*?)\\end\{\1\}", number_caption, s, flags=re.S)
@@ -215,7 +219,7 @@ def body_latex():
         text = re.sub(r"\s+", " ", text).strip()
         refs.append(f"REFMARK [{len(refs) + 1}] {text}")
     s = re.sub(r"\\bibliographystyle\{[^}]*\}\s*\\bibliography\{[^}]*\}",
-               lambda m: "\\section*{REFERENCES}\n\n" + "\n\n".join(refs) + "\n", s)
+               lambda m: "\\section*{References}\n\n" + "\n\n".join(refs) + "\n", s)
     s = re.sub(r"\\vspace\{[^}]*\}", "", s)
     s = re.sub(r"\\begin\{IEEEbiography(?:nophoto)?\}(?:\[[^\]]*\])?\{([^}]*)\}(.*?)\\end\{IEEEbiography(?:nophoto)?\}",
                lambda m: "\n\n\\textbf{" + m.group(1).strip() + "} " + m.group(2).strip() + "\n", s, flags=re.S)
@@ -387,8 +391,6 @@ def style_document(path):
                 for r in p.runs:
                     if kind == "title":
                         r.bold = True
-                    if kind == "author":
-                        r.font.small_caps = True
                 pf = p.paragraph_format
                 if kind in ("title", "author", "affil", "corr", "note"):
                     p.alignment = WD_ALIGN_PARAGRAPH.CENTER

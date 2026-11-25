@@ -1,20 +1,16 @@
 # Manuscript
 
-`main.tex` is the manuscript on the IEEE Open Journal of the Communications Society's own LaTeX template:
-`IEEEoj.cls` and the journal logo `ojcoms.png` come unchanged from `IEEE_OJCOMS-template-LaTex_202401`, and the
-title block follows the template's `ojcoms.tex` (`\receiveddate` to `\doiinfo` left as IEEE's placeholders,
-`\title`, `\author`, `\affil`, `\corresp`, `\authornote` for the funding note, `abstract`, `IEEEkeywords`,
-`\maketitle`, and `IEEEbiographynophoto` until the author's photograph is added). Citations use the `cite`
-package, as the template does, with `IEEEtran-doi.bst`, the numeric IEEE style with DOIs (derived from
-IEEEtranN.bst because `IEEEtran.bst` could not be installed in the build sandbox). Algorithms 1-3 are
-written for the template's `algorithmic` package, in the `algorithm` float of the same bundle; Algorithm 2's two
-procedures use `\PROCEDURE` and `\ENDPROCEDURE`, defined in the preamble on algorithmic's own indented block.
-Like the template, the manuscript does not load `hyperref` (with `algorithmic` it set stray blank lines).
-The Elsevier files of the earlier Computers & Security version (`elsarticle.cls`, `elsarticle-*.bst`) are
-kept for the revision history. `refs.bib` holds the references, each checked against its publisher's
-record. `make` builds `main.pdf`; `make rebuttal`
-builds the current response letter (`rebuttal_round8.js` -> `rebuttal_round8.docx`, with Node and
-the `docx` package). Earlier letters are kept as `rebuttal*.js` / `.docx`.
+`main.tex` is the manuscript for an Elsevier journal, on `elsarticle.cls` (5p two-column layout, numbered references
+with author names from `elsarticle-num-names.bst`), revised after the IEEE OJ-COMS decision: the front matter
+(`frontmatter`, `abstract`, `keyword`), the Elsevier declarations (funding, generative AI, CRediT, competing
+interests, data availability), "Table n" above tables and "Fig. n." below figures, and no "Preprint submitted
+to" line. Algorithms 1-3 use the `algorithmic` package in the `algorithm` float; Algorithm 2's two procedures
+use `\PROCEDURE` and `\ENDPROCEDURE`, defined in the preamble on algorithmic's own indented block. Tables are
+filled by `scripts/paper_tables.py` from `results/` (Tables 9-16 from `results/review_studies.json`). `highlights.txt`
+holds the highlights. The IEEE OJ-COMS version is in the history (commit 2988f8d), with its template files
+(`IEEEoj.cls`, `ojcoms.png`, `IEEEtran-doi.bst`) kept here. `refs.bib` holds the references, each checked against
+its publisher's record or the publication's own page. `make` builds `main.pdf`; `make word` builds `main.docx`
+(`make_docx.py`, from the last LaTeX run). Earlier response letters are kept as `rebuttal*.js` / `.docx`.
 
 ## Figures
 

@@ -496,6 +496,50 @@ def main():
     R["X9"] = sig
     md.append("")
 
+    # ---------------- exploratory supplement (scripts/run_review_supplement.py), when present
+    sup_path = runs_path.with_name("review_supplement_runs.jsonl.gz")
+    if sup_path.exists():
+        sup = load(sup_path)
+        q = "quarantine 6/5 min, 8-digit prefix"
+        S_ = {"setting": q, "X4_day": {}, "X4_attack": {}, "X5": {}, "X7": {}}
+        md += ["## Exploratory supplement: the quarantine on our 10 000-number block", "",
+               f"Written after X0's evaluation and run after protocol 3 (`scripts/run_review_supplement.py`): {q}, X0's selection on "
+               "the 8-digit block, through the X4, X5 and X7 cells on the same seeds and specs; each run pairs with the protocol's "
+               "no-policy run on the same trace. Exploratory: nothing here was fixed before the runs.", "",
+               "| Cell | Leaked | Cost to all users, pp | Attacked blocks or first-time, pp | Completion, % | Refused, % |",
+               "|---|---:|---:|---:|---:|---:|"]
+        gx4 = group(rows, "X4", lambda i: i[:3])
+        gs = group(sup, "S_X4", lambda i: i[:2])
+        for shape in ("flat", "diurnal", "diurnal with campaigns"):
+            rs, none = gs.get(("day", shape), []), gx4.get(("day", shape, "none"), [])
+            row = {"completion": boot_ci([r["friction"]["completed_pct"] for r in rs]), "benign_cost": loss(rs, none),
+                   "refused": boot_ci([r["friction"]["refusal_rate_pct"] for r in rs])}
+            S_["X4_day"][shape] = row
+            md.append(f"| X4 day, {shape} | -- | {ci(row['benign_cost'], 2)} | -- | {ci(row['completion'], 2)} | {ci(row['refused'], 2)} |")
+        for mult in X.X4_RATE_MULTIPLES:
+            rs, none = gs.get(("attack", mult), []), gx4.get(("attack", mult, "none"), [])
+            row = {"leak": leak(rs), "extra_harm_all": loss(rs, none), "extra_harm_attacked": loss(rs, none, "attacked_block")}
+            S_["X4_attack"][str(mult)] = row
+            md.append(f"| X4 shared blocks, rate x{mult:g} | {ci(row['leak'], 0)} | {ci(row['extra_harm_all'], 2)} | {ci(row['extra_harm_attacked'], 1)} | -- | -- |")
+        gx5 = group(rows, "X5", lambda i: i[:2])
+        gs = group(sup, "S_X5", lambda i: i[:1])
+        for aname in X.x5_attackers():
+            rs, none = gs.get((aname,), []), gx5.get((aname, "none"), [])
+            lk = leak(rs)
+            row = {"leak_per_day": lk, "usd_per_day": boot_ci([r["attack"]["leaked_total"] * SMS for r in rs]),
+                   "cost_all_users": loss(rs, none), "first_time_cost": loss(rs, none, "first_time")}
+            S_["X5"][aname] = row
+            md.append(f"| X5 day, {aname} | {ci(lk, 0)} | {ci(row['cost_all_users'], 2)} | {ci(row['first_time_cost'], 2)} | -- | -- |")
+        gx7 = group(rows, "X7", lambda i: i[:2])
+        gs = group(sup, "S_X7", lambda i: i[:1])
+        for aname in X.X7_ATTACKERS:
+            rs = gs.get((aname,), [])
+            row = {"leak": leak(rs), "paired_vs_counter": paired_difference(rs, gx7.get((aname, X.COUNTER), []), ("attack", "leaked_total"))}
+            S_["X7"][aname] = row
+            md.append(f"| X7, {aname} | {ci(row['leak'], 0)} | -- | -- | -- | -- |")
+        R["S"] = S_
+        md.append("")
+
     (out / "review_studies.json").write_text(json.dumps(R, indent=1, default=str))
     (out / "review_studies.md").write_text("\n".join(md) + "\n")
     print("wrote", out / "review_studies.json", out / "review_studies.md")

@@ -1,6 +1,5 @@
-# Build the manuscript. Needs a TeX Live with latexmk; the journal's template class IEEEoj.cls and its
-# logo ojcoms.png (IEEE_OJCOMS-template-LaTex_202401) and IEEEtran-doi.bst (numeric IEEE references with
-# DOIs, for the cite package the template loads) are vendored here.
+# Build the manuscript. Needs a TeX Live with latexmk; Elsevier's elsarticle.cls and elsarticle-num-names.bst
+# are vendored here (the IEEE OJ-COMS template files of the earlier version are kept too).
 all: main.pdf
 main.pdf: main.tex refs.bib figures/*.pdf
 	latexmk -pdf -interaction=nonstopmode main.tex

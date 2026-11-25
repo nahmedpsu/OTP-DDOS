@@ -136,6 +136,43 @@ quoted here and in the README has a row in `results/headline_numbers.md`.
     operating points and held-out attack rates and pools; outside the protocol's ranges
     nothing is claimed.
 
+## What changed after the editorial decision (2.10.0)
+
+The manuscript was rejected by IEEE OJ-COMS. The editor and three reviewers asked for: an
+experimental comparison with recent methods; evidence for the assumptions (the tests' probabilities,
+the user model, Poisson traffic, a complete premium list, an unforgeable attestation); the attacker's
+capability and damage quantified; larger scale and longer attacks; sensitivity to the block size and
+traffic; and the exploratory and confirmatory parts kept apart. Release 2.10.0 answers with ten
+studies under a third protocol, `config/review_protocol.json`, committed before any of their runs
+(commit 6f84137); they re-tune nothing of the earlier protocols and run on seeds 7000-7009, never used
+before, except the external baseline, which is tuned and evaluated with the matched comparison's own
+rule and seeds.
+
+| Study | Question | Runs |
+|---|---|---|
+| X0 | The prefix quarantine of Zaliskyi and Odarchenko (2026) as an external baseline | tuning 100-102, evaluation 0-9 |
+| X1 | The sequential tests' assumed probabilities, one at a time, and matched to the traffic | 7000-7009; 20 000 Monte Carlo trials per cell |
+| X2 | The user model one parameter at a time (conversion, entry delay, autofill, WhatsApp, challenges) | 7000-7009 |
+| X3 | The destination key at 7, 8 and 9 digits against ranges of 7, 8 and 9 digits | 7000-7009 |
+| X4 | A diurnal day and sign-up campaigns; the legitimate rate at 1, 1.6 and 4 times | 7000-7004; 7000-7009 |
+| X5 | Day-long attacks by five pumpers, leakage per day and its price | 7000-7004 |
+| X6 | Ten times the deployment (2 000 blocks, 200 requests a minute) | 7000-7004 |
+| X7 | Eight attackers outside the selection set against seven policies | 7000-7009 |
+| X8 | Valid app attestation; bounded exemptions against trust building; lost, late and reordered callbacks | 7000-7009 |
+| X9 | The generator's traffic against the signatures Huh et al. (2025) report from real logs | 7000-7002 |
+
+After X0's evaluation showed that the quarantine on our 10 000-number block (six sends per five minutes)
+leaked less than the published form, `scripts/run_review_supplement.py` ran it through the X4, X5 and X7
+cells on the same seeds. It is exploratory: written after that result was seen and outside the protocol.
+
+`scripts/run_review_studies.py` runs them (stage 1 tunes X0 and records the selection in
+`results/review_selection.json`); `scripts/analyse_review_studies.py` writes
+`results/review_studies.{json,md}`; `scripts/paper_tables.py` writes the manuscript's tables from them.
+Every option 2.10.0 adds is off by default and dropped from the spec key at its default, so earlier
+spec hashes are unchanged, and `results/reproduction_check_2_10.md` replays 62 recorded runs with
+identical fields. The studies are descriptive: they state no claims, and their intervals, like every
+interval here, describe variation under the generator, not uncertainty about real traffic.
+
 ## What changed after the Reviewer 2 report (implementation and evaluation)
 
 - The sent message carries the verification code; the simulation verifies with the code

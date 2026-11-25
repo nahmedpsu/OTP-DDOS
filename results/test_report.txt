@@ -1,15 +1,11 @@
 ........................................................................ [ 15%]
 ........................................................................ [ 31%]
-........................................................................ [ 47%]
-........................................................................ [ 63%]
-........................................................................ [ 79%]
-........................................................................ [ 95%]
-.....................                                                    [100%]
+........................................................................ [ 46%]
+........................................................................ [ 62%]
+........................................................................ [ 77%]
+........................................................................ [ 93%]
+..............................                                           [100%]
 =============================== warnings summary ===============================
-../../../tmp/claude-0/venv-otp/lib/python3.11/site-packages/fastapi/testclient.py:1
-  /tmp/claude-0/venv-otp/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-    from starlette.testclient import TestClient as TestClient  # noqa
-
 tests/unit/test_app_attest_enrollment.py: 11 warnings
   /home/claude/OTP-DDOS/src/otp_guard/providers/attestation.py:187: CryptographyDeprecationWarning: Properties that return a naïve datetime object have been deprecated. Please switch to not_valid_before_utc.
     if not (c.not_valid_before.replace(tzinfo=now.tzinfo) <= now <= c.not_valid_after.replace(tzinfo=now.tzinfo)):
@@ -22,7 +18,7 @@ tests/unit/test_app_attest_enrollment.py: 11 warnings
 ==================================== PASSES ====================================
 ____________________ test_synthetic_logs_replay_round_trip _____________________
 ----------------------------- Captured stdout call -----------------------------
-wrote 319 rows to /tmp/pytest-of-root/pytest-48/test_synthetic_logs_replay_rou0/logs.csv
+wrote 319 rows to /tmp/pytest-of-root/pytest-5/test_synthetic_logs_replay_rou0/logs.csv
 ______________ test_checkpoint_rows_from_other_code_are_rejected _______________
 ----------------------------- Captured stdout call -----------------------------
   reused 0, resumed 1, running 0 (stale rows rejected: 1)
@@ -196,6 +192,15 @@ PASSED tests/unit/test_providers.py::test_twilio_messaging_request_shapes
 PASSED tests/unit/test_providers.py::test_http_provider_and_fcm
 PASSED tests/unit/test_providers.py::test_routing_sender_routes_delays_and_reports
 PASSED tests/unit/test_providers.py::test_slack_alert_posts_and_survives_failure
+PASSED tests/unit/test_review_2_10.py::test_quarantine_refuses_the_crossing_send_and_the_prefix_for_its_term[memory]
+PASSED tests/unit/test_review_2_10.py::test_quarantine_refuses_the_crossing_send_and_the_prefix_for_its_term[redis]
+PASSED tests/unit/test_review_2_10.py::test_quarantine_windows_are_fixed_not_rolling[memory]
+PASSED tests/unit/test_review_2_10.py::test_quarantine_windows_are_fixed_not_rolling[redis]
+PASSED tests/unit/test_review_2_10.py::test_new_options_are_dropped_from_the_spec_key_at_their_defaults
+PASSED tests/unit/test_review_2_10.py::test_faults_leave_the_offered_workload_unchanged
+PASSED tests/unit/test_review_2_10.py::test_send_log_has_one_row_per_sms_and_marks_verifications
+PASSED tests/unit/test_review_2_10.py::test_attested_device_farm_needs_no_captcha_and_is_seen_as_an_app
+PASSED tests/unit/test_review_2_10.py::test_users_funnel_follows_the_phone_not_the_lost_callback
 PASSED tests/unit/test_review_round3.py::test_sent_message_carries_the_code_that_verifies[memory]
 PASSED tests/unit/test_review_round3.py::test_sent_message_carries_the_code_that_verifies[redis]
 PASSED tests/unit/test_review_round3.py::test_template_without_placeholder_gets_the_code_appended[memory]
@@ -507,4 +512,4 @@ PASSED tests/unit/test_third_round.py::test_two_baseline_workers_neither_double_
 PASSED tests/unit/test_third_round.py::test_partial_first_hour_is_not_a_sample_and_restart_keeps_the_last_hour[memory]
 PASSED tests/unit/test_third_round.py::test_partial_first_hour_is_not_a_sample_and_restart_keeps_the_last_hour[redis]
 PASSED tests/unit/test_third_round.py::test_weekly_profile_is_learned_in_the_simulation
-453 passed, 23 warnings in 267.29s (0:04:27)
+462 passed, 22 warnings in 180.25s (0:03:00)

@@ -24,6 +24,17 @@ off by default and dropped from the spec key at its default, so every earlier sp
 - **Third protocol** (`config/review_protocol.json`), studies X0-X9 (`src/otp_guard/evaluation/review_study.py`),
   `scripts/run_review_studies.py` and `scripts/analyse_review_studies.py`; tests in
   `tests/unit/test_review_2_10.py`.
+- **Results.** 4 780 runs (`results/review_studies_runs.jsonl.gz`, `review_selection.json`,
+  `review_studies_specs.json`; code hash `f2c070aa8d4a...`), summarised in `results/review_studies.{json,md}`
+  and in the manuscript's Section 6. The external baseline selected two prefixes per five minutes on the
+  published 1 000-number prefix and six on our 10 000-number block. `results/reproduction_check_2_10.md`:
+  62 of 62 recorded earlier runs replay identically with this code.
+- **Exploratory supplement** (`scripts/run_review_supplement.py`, outside `src/` so the code hash is
+  unchanged): written after X0's evaluation, it runs the block quarantine through the X4, X5 and X7 cells
+  (150 runs, `results/review_supplement_runs.jsonl.gz`). It was not part of the protocol.
+- **Manuscript** moved to an Elsevier journal format (`paper/main.tex` on `elsarticle.cls`, numbered
+  references with author names), revised for every comment of the IEEE OJ-COMS decision; `make_docx.py`
+  builds the Word version from the elsarticle front matter; `scripts/paper_tables.py` writes the new tables.
 
 ## 2.9.1 (2026-10-05)
 

@@ -1,4 +1,4 @@
-.PHONY: install test test-report scenarios analysis evaluation evaluation-quick load-test figures headline replay-demo pseudocode smoke results run-api run-worker clean
+.PHONY: install test test-report scenarios analysis evaluation evaluation-quick load-test figures headline replay-demo pseudocode smoke results counter-study review-studies run-api run-worker clean
 
 PY ?= python3
 
@@ -42,10 +42,14 @@ pseudocode:         ## regenerate docs/pseudocode/ from the design document
 smoke:              ## boot the HTTP service on fakes and drive a flow; writes results/api_smoke.txt
 	$(PY) scripts/smoke_api.py
 
-results: test-report scenarios analysis evaluation counter-study load-test smoke figures headline   ## regenerate everything under results/ and paper/figures/
+results: test-report scenarios analysis evaluation counter-study review-studies load-test smoke figures headline   ## regenerate everything under results/ and paper/figures/
 
 counter-study:      ## the destination-counter study (config/counter_protocol.json) -> results/counter_study.*
 	$(PY) scripts/run_counter_study.py
+
+review-studies:     ## post-decision studies X0-X9 (config/review_protocol.json) -> results/review_studies.*, about 5 h on 2 cores
+	$(PY) scripts/run_review_studies.py
+	$(PY) scripts/analyse_review_studies.py
 
 run-api:            ## run the HTTP service from the environment (.env)
 	PYTHONPATH=src $(PY) -m otp_guard.api

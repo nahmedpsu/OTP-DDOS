@@ -349,6 +349,28 @@ Other things the evaluation established:
 `results/analysis.md` is an earlier single-seed walkthrough without background traffic; it
 overstates containment for residential attackers and is kept for the use-case tables.
 
+## Post-decision review studies (2.10.0)
+
+Ten studies under `config/review_protocol.json`, committed before their 4 780 runs (about 5 h on two
+cores), on seeds never used before; full tables in `results/review_studies.md`. They state no claims;
+intervals describe the generator's variability, not uncertainty about real traffic.
+
+| Study | What it found |
+|---|---|
+| X0 external baseline | The prefix quarantine of Zaliskyi and Odarchenko (2026), tuned by the matched comparison's rule: on the published 1 000-number prefix it let 96 messages through to each pumper (counter: 24 to 48); on our 10 000-number block, 19, at 0.03 points of completion |
+| X1 test parameters | The human-like carrier got 206 to 699 messages through the tests depending on the assumed user conversion; tests fitted to the traffic did not come near the counter's 24 |
+| X2 user model | The counter's attack-free cost stayed at 0.03 to 0.06 points except with 70 % challenge completion (0.15); the tests' rose with low conversion or common autofill (0.12) |
+| X3 key size | A key smaller than the pumper's ranges let it spread (counter: 233 to 695 messages); a 100 000-number key held every range for 0.14 points |
+| X4 traffic shape | On a day with two sign-up campaigns the counter cost 1.03 points, the published quarantine 2.62 and the block quarantine 13.69; the tests 0.01 |
+| X5 a day | A carrier verifying 60 % got 43 909 messages a day through with no destination policy, 19 277 through the tests, 2 432 through the counter; spread or paced pumpers got 3 100 to 3 600 through every policy |
+| X6 ten times larger | Same order and size of results at 2 000 blocks and 200 requests a minute |
+| X7 unseen attackers | The counter, alone or with the tests, leaked least among the protocol's policies against all eight (23 to 80) |
+| X8 attestation, exemptions, faults | A farm with valid attestation was rationed like the CAPTCHA farm; an exemption budget removed exempt sends but not leakage from trust builders on random numbers; lost, late or reordered callbacks let carriers through the tests, never the counter |
+| X9 face validation | The generator shows the three signatures Huh et al. (2025) report from real logs, more strongly than real attackers do |
+
+`scripts/run_review_supplement.py` (exploratory, written after X0's result) runs the block quarantine
+through X4, X5 and X7 (`results/review_supplement_runs.jsonl.gz`).
+
 ## Status and artifact availability
 
 **What this is.** A design, a working implementation with real vendor adapters, and a
@@ -359,7 +381,11 @@ seventh-round review), and every study was rerun. The 2.8.x results are kept in
 `results/historical_2.8/`, and `results/store_change_report.md` compares the two run by run (no
 claim, tuning-target eligibility or principal selection changed; one auxiliary comparison setting
 did). Release 2.9.1 changes comments, documentation and the manuscript only: it runs the code of 2.9.0
-(`results/code_identity.md`, from `scripts/check_code_identity.py`).
+(`results/code_identity.md`, from `scripts/check_code_identity.py`). Release 2.10.0 adds an external
+baseline (the prefix quarantine of Zaliskyi and Odarchenko, 2026), a device farm with valid app
+attestation, lost, late and reordered vendor callbacks and a per-send log, all off by default, and the
+ten post-decision studies of `config/review_protocol.json` (`results/review_studies.md`); every earlier
+spec hash is unchanged and recorded runs replay identically (`results/reproduction_check_2_10.md`).
 
 **What it is not.** No production data was used. No anonymised logs of real OTP
 traffic were available, and no live call to any vendor has been made
@@ -370,7 +396,7 @@ The biggest single improvement available is to replay real logs through
 `scripts/replay_logs.py` under the schema in `docs/replay_schema.md`; that requires the
 approvals listed in `docs/privacy_and_ethics.md`.
 
-**Testing.** `make test` runs 453 tests (`results/test_report.txt`): unit tests of every
+**Testing.** `make test` runs 462 tests (`results/test_report.txt`): unit tests of every
 step, the state machine's interleavings and crash points on the in-memory store and on
 fakeredis, simulator invariants, and the App Attest enrolment verifier against
 synthetic certificate chains. `tests/integration/test_real_redis.py` repeats the concurrency,

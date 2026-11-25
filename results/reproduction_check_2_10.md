@@ -1,6 +1,6 @@
 # Reproduction check (2026-11-25)
 
-62 recorded runs, 2 per study (stratified, seed 20261003; runs longer than 400 simulated minutes skipped), replayed with the current code (code hash `7c24a3a33999e445...`) against the records produced by `10154e995f55`, `706281c246cd...`. Every recorded field is compared except code_hash, index, spec_hash, study, wall_s. **62 of 62 identical.** Wall time 83 s.
+62 recorded runs, 2 per study (stratified, seed 20261003; runs longer than 400 simulated minutes skipped), replayed with the current code (code hash `f2c070aa8d4a8ec4...`) against the records produced by `10154e995f55`, `706281c246cd...`. Every recorded field is compared except code_hash, index, spec_hash, study, wall_s. **62 of 62 identical.** Wall time 91 s.
 
 | Results file | Study | Spec hash | Seed | Outcome |
 |---|---|---|---:|---|
