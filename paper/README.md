@@ -1,16 +1,26 @@
 # Manuscript
 
 `main.tex` is the manuscript for an Elsevier journal, on `elsarticle.cls` (5p two-column layout, numbered references
-with author names from `elsarticle-num-names.bst`), revised after the IEEE OJ-COMS decision: the front matter
-(`frontmatter`, `abstract`, `keyword`), the Elsevier declarations (funding, generative AI, CRediT, competing
-interests, data availability), "Table n" above tables and "Fig. n." below figures, and no "Preprint submitted
-to" line. Algorithms 1-3 use the `algorithmic` package in the `algorithm` float; Algorithm 2's two procedures
-use `\PROCEDURE` and `\ENDPROCEDURE`, defined in the preamble on algorithmic's own indented block. Tables are
-filled by `scripts/paper_tables.py` from `results/` (Tables 9-16 from `results/review_studies.json`). `highlights.txt`
-holds the highlights. The IEEE OJ-COMS version is in the history (commit 2988f8d), with its template files
-(`IEEEoj.cls`, `ojcoms.png`, `IEEEtran-doi.bst`) kept here. `refs.bib` holds the references, each checked against
-its publisher's record or the publication's own page. `make` builds `main.pdf`; `make word` builds `main.docx`
-(`make_docx.py`, from the last LaTeX run). Earlier response letters are kept as `rebuttal*.js` / `.docx`.
+with author names from `elsarticle-num-names.bst`), revised after the IEEE OJ-COMS decision and then shortened to
+14 pages (about 9,300 words, 10 tables, 4 figures). `supplement.tex` is its supplementary material (10 pages,
+Sections S1-S8, Tables S1-S9, Figs. S1-S2, Algorithms S1-S3): the baseline and its gaps, the pipeline as
+implemented, the counter's warm-start bound, the simulator and the 25 attacker profiles, the source-side results,
+further destination results, the tables of the assumption studies, and the exploratory block-quarantine runs. The
+article points to it by those numbers, written out by hand, so renumbering the supplement means updating the
+article's pointers. Tables are filled by `scripts/paper_tables.py` from `results/`; Table 8 of the article
+(`tables/review_summary.tex`) is generated too, so none of its numbers is typed. `highlights.txt` holds the
+highlights. Not reported in the shortened article or its supplement, but still in `results/`: the two token-bucket
+policies and the break-even revenue shares. The IEEE OJ-COMS version is in the history (commit 2988f8d) and the full
+24-page Elsevier version at commit de6a700; the IEEE template files (`IEEEoj.cls`, `ojcoms.png`, `IEEEtran-doi.bst`)
+are kept here. `refs.bib` holds the references, each checked against its publisher's record or the publication's own
+page. `make` builds `main.pdf` and `supplement.pdf`; `make word` builds `main.docx` (`make_docx.py`, from the last
+LaTeX run). Earlier response letters are kept as `rebuttal*.js` / `.docx`.
+
+Figures in the shortened article: Fig. 1 `fig8_defense_path.png`, Fig. 2 `fig10_steps.png`, Fig. 3 `fig7a_service`,
+Fig. 4 `fig7c_security60`. In the supplement: Fig. S1 `fig12_architecture.png`, Fig. S2 `fig7b_security20`,
+Algorithms S1-S3 `alg1_v1_body.tex`, `alg2_v2_body.tex`, `alg3_sim_body.tex`. The threat-model and method-overview
+drawings (`fig9_threat_model.png`, `fig11_method.png`) are no longer used. The table below keeps the numbering of
+revision 8.
 
 ## Figures
 

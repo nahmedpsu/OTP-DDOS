@@ -1,8 +1,10 @@
 # Build the manuscript. Needs a TeX Live with latexmk; Elsevier's elsarticle.cls and elsarticle-num-names.bst
 # are vendored here (the IEEE OJ-COMS template files of the earlier version are kept too).
-all: main.pdf
+all: main.pdf supplement.pdf
 main.pdf: main.tex refs.bib figures/*.pdf
 	latexmk -pdf -interaction=nonstopmode main.tex
+supplement.pdf: supplement.tex refs.bib figures/*.pdf
+	latexmk -pdf -interaction=nonstopmode supplement.tex
 DRAWN = figures/alg1_v1.pdf figures/alg2_v2.pdf figures/alg3_sim.pdf
 figures: ../results/evaluation.json $(DRAWN)
 	python3 figures.py
