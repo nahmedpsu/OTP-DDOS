@@ -1,9 +1,9 @@
-# Build the manuscript. Needs a TeX Live with latexmk; Elsevier's elsarticle.cls and elsarticle-num-names.bst
-# are vendored here (the IEEE OJ-COMS template files of the earlier version are kept too).
+# Build the manuscript. Needs a TeX Live with latexmk. The article is in the MDPI template (Definitions/); the
+# supplement is on elsarticle.cls, vendored here (the IEEE OJ-COMS template files of an earlier version are kept too).
 all: main.pdf supplement.pdf
-main.pdf: main.tex refs.bib figures/*.pdf
+main.pdf: main.tex refs.bib figures/*.pdf Definitions/mdpi.cls Definitions/mdpi.bst
 	latexmk -pdf -interaction=nonstopmode main.tex
-supplement.pdf: supplement.tex refs.bib figures/*.pdf
+supplement.pdf: supplement.tex refs.bib figures/*.pdf Definitions/mdpi.bst
 	latexmk -pdf -interaction=nonstopmode supplement.tex
 DRAWN = figures/alg1_v1.pdf figures/alg2_v2.pdf figures/alg3_sim.pdf
 figures: ../results/evaluation.json $(DRAWN)

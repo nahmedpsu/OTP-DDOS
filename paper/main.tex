@@ -1,84 +1,72 @@
-% Manuscript for an Elsevier journal (elsarticle class, numeric references with author names).
-% Build: latexmk -pdf main.tex
-% Revision after the IEEE OJ-COMS decision, shortened: detail moved to supplement.tex. Every number comes from ../results/evaluation.json,
-% ../results/counter_study.json, ../results/round5_analyses.json, ../results/condition_check.json,
-% ../results/performance*.json (release 2.9.0; 2.9.1 and 2.10.0 run that code unchanged on every earlier study)
-% or ../results/review_studies.json (release 2.10.0, under config/review_protocol.json);
-% ../results/headline_numbers.md maps headline figures to their JSON paths.
-\documentclass[5p,twocolumn,times,number]{elsarticle}
+%  Manuscript in the MDPI template (journal option: futureinternet). Build: latexmk -pdf main.tex
+%  The template files are in Definitions/ (MDPI_template_ACS). Supplementary material: supplement.tex.
+%  Every number comes from ../results/evaluation.json, ../results/counter_study.json, ../results/round5_analyses.json,
+%  ../results/condition_check.json, ../results/performance*.json (release 2.9.0; 2.9.1 and 2.10.0 run that code unchanged
+%  on every earlier study) or ../results/review_studies.json (release 2.10.0, under config/review_protocol.json);
+%  ../results/headline_numbers.md maps headline figures to their JSON paths.
+%=================================================================
+\documentclass[futureinternet,article,submit,moreauthors]{Definitions/mdpi}
 
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{array}
-\usepackage{xurl}
-\usepackage{stfloats}
-\usepackage{xcolor}
-\graphicspath{{figures/}}
-% DOIs in the reference list as https://doi.org/... links
-\newcommand{\DOIprefix}{}
-\providecommand{\doi}[1]{\url{https://doi.org/#1}}
-% Elsevier captions: "Table 1" in bold on its own line above the table; "Fig. 1." in bold below the figure
-\renewcommand{\figurename}{Fig.}
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1}
 \makeatletter
-\def\els@tablecaptype{table}
-\long\def\@makecaption#1#2{%
-  \footnotesize
-  \ifx\@captype\els@tablecaptype
-    {\bfseries #1}\par\vskip 1pt
-    {\raggedright #2\par}\vskip 3pt
-  \else
-    \vskip\abovecaptionskip
-    \sbox\@tempboxa{{\bfseries #1.} #2}%
-    \ifdim \wd\@tempboxa >\hsize
-      {\bfseries #1.} #2\par
-    \else
-      \global \@minipagefalse
-      \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
-    \fi
-    \vskip\belowcaptionskip
-  \fi}
-\newcommand{\tablerows}[1]{\@@input #1 }        % generated rows: scripts/paper_tables.py
-% no "Preprint submitted to" line on the title page
-\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
-  \def\@oddfoot{\hfil\footnotesize\thepage\hfil}\let\@evenfoot\@oddfoot}
+\setcounter{page}{\@firstpage}
 \makeatother
-\renewcommand{\topfraction}{0.95}
-\renewcommand{\dbltopfraction}{0.95}
-\renewcommand{\textfraction}{0.05}
-\renewcommand{\floatpagefraction}{0.9}
-\renewcommand{\dblfloatpagefraction}{0.9}
-\setcounter{topnumber}{3}
-\setcounter{dbltopnumber}{4}
-\setcounter{totalnumber}{4}
-\setlength{\emergencystretch}{2em}
-\setlength{\parskip}{0pt plus 1.5pt}
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+%\externaleditor{Firstname Lastname}
+\datereceived{ }
+\daterevised{ } % Comment out if no revised date
+\dateaccepted{ }
+\datepublished{ }
+%\datecorrected{}
+%\dateretracted{}
+%\doinum{}
+%\pdfoutput=1
+%\CorrStatement{yes}
+%\longauthorlist{yes}
+%\IsAssociation{yes}
 
+%=================================================================
+% Added commands
+\graphicspath{{figures/}}
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input #1 }        % generated rows: scripts/paper_tables.py
+\makeatother
+
+%=================================================================
+% Full title of the paper (Capitalized)
+\Title{Counting Versus Testing the Destination: A Simulation Study of Defenses Against SMS OTP Flooding and Pumping}
+
+% Authors, for the paper (add full first names)
+\Author{Naveed Ahmad \textsuperscript{1,}*, Zafar Iqbal Khan \textsuperscript{1}, Yasir Javed \textsuperscript{1}, Hassan Jalil Hadi \textsuperscript{2} and Syed Asim Jalal \textsuperscript{3}}
+
+% MDPI internal command: Authors, for metadata in PDF
+\AuthorNames{Naveed Ahmad, Zafar Iqbal Khan, Yasir Javed, Hassan Jalil Hadi and Syed Asim Jalal}
+
+% Affiliations / Addresses
+\address{%
+\textsuperscript{1} \quad College of Computer and Information Science, Prince Sultan University, Riyadh 11586, Saudi Arabia; zkhan@psu.edu.sa (Z.I.K.); yjaved@psu.edu.sa (Y.J.)\\
+\textsuperscript{2} \quad King Abdullah University of Science and Technology, Thuwal 23955-6900, Saudi Arabia; hassan.hadi@kaust.edu.sa\\
+\textsuperscript{3} \quad Department of Computer Science, University of Peshawar, Peshawar, Pakistan; sa.jalal@uop.edu.pk}
+
+% Contact information of the corresponding author
+\corres{Correspondence: nahmed@psu.edu.sa}
+
+% Abstract (Do not insert blank lines, i.e. \\)
+\abstract{Endpoints that verify phone numbers via SMS respond before any account exists; attackers exploit them to waste the messaging budget or route paid messages to ranges whose operator shares the fee (SMS pumping). We present evidence, not mechanisms. A released twelve-step defense built from established controls is the testbed in which we compare, on the same simulated traffic, three label-free destination policies: a short-window counter of sends per number block, sequential tests of code outcomes, and a published prefix quarantine, each tuned by one rule and charged with leakage and with its cost to users sharing a block. Against four concentrated 20-minute pumpers, the counter leaked 24 to 48 messages at 0.06 points of completion, the default tests 19 to 452, and the quarantine 19 on our block and 96 on the published prefix. On held-out workloads, the frozen counter met its leakage claims but failed both claims about service under attack (true in 88\% and 65\% of cells; criterion 90\%). Over a day, a carrier entering 60\% of its codes got 43,909 messages through with no destination policy, 19,277 through the tests, and 2,432 through the counter; pumpers spread over 30 blocks or paced to the quota got 3,100 to 3,600 through every policy. The tests depended on their assumed parameters, the user model, and timely callbacks; sign-up campaigns cost the counter's users a point and the published quarantine's 2.6. No policy shielded users of an attacked block; a residential CAPTCHA farm was only rationed. All results are simulated.}
+
+% Keywords
+\keyword{SMS pumping; artificially inflated traffic; one-time password; rate limiting; sequential tests; fraud prevention}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{document}
 
-\begin{frontmatter}
-
-\title{Counting versus testing the destination: a simulation study of defenses against SMS OTP flooding and pumping}
-
-\author[inst1]{Naveed Ahmad\corref{cor1}}
-\ead{nahmed@psu.edu.sa}
-\cortext[cor1]{Corresponding author.}
-\affiliation[inst1]{organization={College of Computer and Information Science, Prince Sultan University},
-            postcode={11586},
-            city={Riyadh},
-            country={Saudi Arabia}}
-
-\begin{abstract}
-Endpoints that verify phone numbers via SMS respond before any account exists; attackers exploit them to waste the messaging budget or route paid messages to ranges whose operator shares the fee (SMS pumping). We present evidence, not mechanisms. A released twelve-step defense built from established controls is the testbed in which we compare, on the same simulated traffic, three label-free destination policies: a short-window counter of sends per number block, sequential tests of code outcomes, and a published prefix quarantine, each tuned by one rule and charged with leakage and with its cost to users sharing a block. Against four concentrated 20-minute pumpers, the counter leaked 24 to 48 messages at 0.06 points of completion, the default tests 19 to 452, and the quarantine 19 on our block and 96 on the published prefix. On held-out workloads, the frozen counter met its leakage claims but failed both claims about service under attack (true in 88\% and 65\% of cells; criterion 90\%). Over a day, a carrier entering 60\% of its codes got 43,909 messages through with no destination policy, 19,277 through the tests, and 2,432 through the counter; pumpers spread over 30 blocks or paced to the quota got 3,100 to 3,600 through every policy. The tests depended on their assumed parameters, the user model, and timely callbacks; sign-up campaigns cost the counter's users a point and the published quarantine's 2.6. No policy shielded users of an attacked block; a residential CAPTCHA farm was only rationed. All results are simulated.
-\end{abstract}
-
-\begin{keyword}
-SMS pumping \sep Artificially inflated traffic \sep One-time password \sep Rate limiting \sep Sequential tests \sep Fraud prevention
-\end{keyword}
-
-\end{frontmatter}
-
-% ---------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Introduction}
 \label{sec:intro}
 
@@ -91,7 +79,7 @@ A service that sees only its own traffic must decide, for every request, whether
 The mechanisms we use are established: app attestation, signed sessions, per-key limits, risk scoring, sequential tests, and per-prefix counting each have a literature or product behind them. What this article contributes is evidence. We built a complete defense for a registration flow from these mechanisms, released it, and used it as a testbed in which destination policies were compared on the same simulated traffic, under protocols committed before their runs, with the cost to legitimate users made part of the result. We ask three questions. At the source, how much flooding does the testbed contain, and at what cost in completed registrations? At the destination, does counting sends per block, testing the outcomes of their codes, or quarantining a prefix as \citet{zaliskyi2026ait} do leak less, and what does each cost the users who share a block? And how far do the answers depend on our assumptions?
 
 All aspects were simulated. Three behavioral parameters have published counterparts, and the rest are our assumptions; Section~\ref{sec:review} tests the parameters that decide the results. The contributions of this study are as follows.
-\begin{enumerate}\setlength{\itemsep}{1pt}
+\begin{enumerate}
 \item A controlled comparison of three label-free destination policies, a short-window counter of sends per block, sequential tests of code outcomes, and the prefix quarantine of \citet{zaliskyi2026ait} as an external baseline, each tuned by the same rule and charged with its leakage, attack-free cost, and harm to users who share a block with an attacker.
 \item Tests of the assumptions behind this comparison: the tests' parameters, user model, block size, shape of traffic, day-long attacks priced in dollars, scale, attackers outside the selection set, valid app attestation, bounded exemptions, and faulty vendor callbacks.
 \item Estimates derived from the rules alone of when counting leaks less than testing, checked against runs of up to an hour.
@@ -100,37 +88,36 @@ All aspects were simulated. Three behavioral parameters have published counterpa
 
 Sections~\ref{sec:related} to~\ref{sec:method} provide the related work, design, and method; Sections~\ref{sec:results} and~\ref{sec:review} provide the results and tests of their assumptions; and Section~\ref{sec:discussion} provides the recommendations and limitations.
 
-% ---------------------------------------------------------------------------
-\section{Related work}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Related Work}
 \label{sec:related}
 
-Fig.~\ref{fig:path} shows the path of an OTP request. The attacker's bots ask the target website for a code; the website's service endpoint decides whether to send; an SMS vendor routes the message; and a terminating operator delivers it, in a pumping attack to numbers that a number provider has placed with that operator. Two flows run against the request: the outcome signal, whether the code was entered, which one of our destination policies uses, and the revenue share, drawn dashed, which carries part of the termination fee back to the attacker and makes the destination the one key a pumper cannot change.
+Figure~\ref{fig:path} shows the path of an OTP request. The attacker's bots ask the target website for a code; the website's service endpoint decides whether to send; an SMS vendor routes the message; and a terminating operator delivers it, in a pumping attack to numbers that a number provider has placed with that operator. Two flows run against the request: the outcome signal, whether the code was entered, which one of our destination policies uses, and the revenue share, drawn dashed, which carries part of the termination fee back to the attacker and makes the destination the one key a pumper cannot change.
 
-\begin{figure*}[!t]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.56\textwidth]{fig8_defense_path.png}
-\caption{Path of an OTP request and where the money goes.}
-\label{fig:path}
-\end{figure*}
+\includegraphics[width=10.8cm]{fig8_defense_path.png}
+\caption{Path of an OTP request and where the money goes.\label{fig:path}}
+\end{figure}
 
-\paragraph{Revenue-share fraud} In international revenue-share fraud, a fraudster obtains numbers from providers that pay for traffic and generates calls to them; a transit operator short-stops the calls and shares the termination fee~\citep{sahin2017sok}. \citet{sahin2021irsf} measured the market from the supply side, collecting 3,149,793 test numbers that twelve providers advertised between 2016 and 2019. The ranges are a managed asset: 80\% were shared across providers, which subdivide a hijacked block among themselves, and 70\% lay inside valid numbering plans, where a list of premium-rate prefixes will not find them. Their random-forest detector reached 98\% accuracy at 0.28\% false positives on an operator's call records, but it requires test-number intelligence and call histories that an OTP endpoint does not hold. For SMS, the lesson is that the number range, not the calling identity, is what the fraudster must keep; this is why our policies are keyed on a block of numbers.
+\textit{Revenue-share fraud.} In international revenue-share fraud, a fraudster obtains numbers from providers that pay for traffic and generates calls to them; a transit operator short-stops the calls and shares the termination fee~\citep{sahin2017sok}. \citet{sahin2021irsf} measured the market from the supply side, collecting 3,149,793 test numbers that twelve providers advertised between 2016 and 2019. The ranges are a managed asset: 80\% were shared across providers, which subdivide a hijacked block among themselves, and 70\% lay inside valid numbering plans, where a list of premium-rate prefixes will not find them. Their random-forest detector reached 98\% accuracy at 0.28\% false positives on an operator's call records, but it requires test-number intelligence and call histories that an OTP endpoint does not hold. Wangiri fraud, in which missed calls lure victims into dialing premium-rate numbers, is a related scheme; \citet{balouchi2026wangiri} detected it in unlabeled call detail records by labeling them with domain heuristics and training classifiers on those labels. For SMS, the lesson is that the number range, not the calling identity, is what the fraudster must keep; this is why our policies are keyed on a block of numbers.
 
-\paragraph{Detecting inflated SMS traffic} \citet{huh2025ait} trained gradient-boosted trees on 9.4 million SMS authentication logs from nineteen countries, with labels derived from traffic peaks. About 73\% of web attacks sent four or fewer requests per identity a day, defeating per-entity limits, and destination signals were the strongest: about 92\% zero conversion for attacks against 21\% for genuine traffic, and 91\% of app attacks fell on prefixes with more than 30 distinct numbers in a day against 0.01\% of genuine requests. The same data show the counter-move: in three countries, about 82\% of attack requests validated their codes, which the authors attribute to attackers avoiding conversion-rate rules. The detector requires labeled traffic and was not released because it is deployed; therefore, we cannot run it on our traffic; we use its published statistics as a face check of our generator (Section~\ref{sec:x9}), and we modeled the attackers that enter codes on that counter-move.
+\textit{Detecting inflated SMS traffic.} \citet{huh2025ait} trained gradient-boosted trees on 9.4 million SMS authentication logs from nineteen countries, with labels derived from traffic peaks. About 73\% of web attacks sent four or fewer requests per identity a day, defeating per-entity limits, and destination signals were the strongest: about 92\% zero conversion for attacks against 21\% for genuine traffic, and 91\% of app attacks fell on prefixes with more than 30 distinct numbers in a day against 0.01\% of genuine requests. The same data show the counter-move: in three countries, about 82\% of attack requests validated their codes, which the authors attribute to attackers avoiding conversion-rate rules. The detector requires labeled traffic and was not released because it is deployed; therefore, we cannot run it on our traffic; we use its published statistics as a face check of our generator (Section~\ref{sec:x9}), and we modeled the attackers that enter codes on that counter-move.
 
 \citet{zaliskyi2026ait} counted A2P sends per prefix (a number less its last three digits) in fixed or rolling five-minute windows and quarantined a prefix for 24 hours past a threshold. From two confirmed incidents and a legitimate campaign, the authors concluded that message counts alone cannot safely separate inflated traffic from a campaign; they did not use verification outcomes. Their method requires no labels and is fully specified; therefore, we implemented its fixed-window form and ran it on our traffic as an external baseline (Section~\ref{sec:x0}). Twilio's Fraud Guard and risk score act on prefixes whose pattern departs from an account's history, with claimed false-positive rates under 1\% and 2\%~\citep{twilio_fraudguard,twilio_pumping_risk}; the signals and models are undisclosed, so we benchmarked no product.
 
-\paragraph{Sequential tests} Our block tests are Wald's sequential tests~\citep{wald1945sprt} run as Page's cumulative sums~\citep{page1954cusum}. Windowed statistics and the time-uniform confidence sequences of \citet{howard2021confseq} are not evaluated here; therefore, `testing' below refers to our conversion and speed tests only, whose error rates we report empirically.
+\textit{Sequential tests.} Our block tests are Wald's sequential tests~\citep{wald1945sprt} run as Page's cumulative sums~\citep{page1954cusum}. Windowed statistics and the time-uniform confidence sequences of \citet{howard2021confseq} are not evaluated here; therefore, `testing' below refers to our conversion and speed tests only, whose error rates we report empirically.
 
-\paragraph{The gap} Table~\ref{tab:related} lists the closest works to ours. Three ways to act on the destination are in use: a supervised model with labels, a count per prefix, and a vendor's undisclosed score. None supplies a controlled comparison, under protocols fixed before the runs, of the signals a service can compute without labels, with the cost to users who share a block made part of the result.
+\textit{The gap.} Table~\ref{tab:related} lists the closest works to ours. Three ways to act on the destination are in use: a supervised model with labels, a count per prefix, and a vendor's undisclosed score. None supplies a controlled comparison, under protocols fixed before the runs, of the signals a service can compute without labels, with the cost to users who share a block made part of the result.
 
-\begin{table*}[!t]
-\caption{The closest work set beside ours.}
-\label{tab:related}
-\scriptsize
+\begin{table}[H]
+\caption{The closest work set beside ours.\label{tab:related}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\footnotesize
 \setlength{\tabcolsep}{5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.8cm}@{}}
+\begin{tabular*}{\fulllength}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.8cm}@{}}
 \toprule
-Work & Evidence & Signal acted on & Where it acts & Cost to legitimate users & Left open for an OTP service \\
+\textbf{Work} & \textbf{Evidence} & \textbf{Signal acted on} & \textbf{Where it acts} & \textbf{Cost to legitimate users} & \textbf{Left open for an OTP service} \\
 \midrule
 \citet{sahin2021irsf} & Operator call records; 3.1 million test numbers advertised by 12 providers & Distance of the called number to advertised ranges and call history & Per call, at an operator & A false-positive rate (0.28\%) & Voice calls; needs number intelligence and call histories \\
 \citet{huh2025ait} & One service's 9.4 million SMS authentication logs, 19 countries & Per-request features with prefix-level counts and conversion; labels from traffic peaks & Per request at the service, before the send & False positives only (0.19\% web, 0.11\% app) & Needs labels; the deployed model was not released \\
@@ -139,23 +126,24 @@ Twilio Inc.~\citep{twilio_pumping_risk,twilio_fraudguard} & Vendor-wide traffic;
 This study & Simulation: 34 attacker profiles, seven designs, three protocols; code and every run public & Sends per block; sequential tests of code outcomes; a prefix quarantine; no labels & Per block at the service, before the send & Attack-free cost and extra harm under attack, in completed registrations & Simulated users and assumed calibration; no real traffic \\
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{adjustwidth}
+\end{table}
 
-% ---------------------------------------------------------------------------
-\section{Threat model and design}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Threat Model and Design}
 \label{sec:design}
 
-\subsection{Threat model}
+\subsection{Threat Model}
 \label{sec:threat}
 The attacker wants the service to send as many messages as possible, or as many as possible to numbers that pay it. A flooder's gain is the service's loss. A pumper is paid a share of the termination fee by the operator that terminates its ranges and earns nothing on any other number; thus, its traffic concentrates on the blocks it is paid for. Table~\ref{tab:resources} quantifies the resources we provided to the attacker and the prices we charged for them. It knows every threshold, the parameters of the destination tests, and the timing of the workers, and only sees a uniform response. On its own ranges, a pumper's operator can do what a real recipient can: enter the code it receives, within a second or after a human-like delay, or only when a block's statistic nears its threshold; report deliveries as failed, so that a billed send feeds no test; and verify hundreds of identity-and-number pairs to build a trusted history before flooding with the same pairs. The main studies script 25 profiles from these capabilities (Supplementary Table~S1), and Section~\ref{sec:review} adds nine.
 
-\begin{table*}[!t]
-\caption{The attacker's resources as set in the runs, and their prices.}
-\label{tab:resources}
-\scriptsize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\begin{table}[H]
+\caption{The attacker's resources as set in the runs, and their prices.\label{tab:resources}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\footnotesize
+\begin{tabular*}{\fulllength}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
 \toprule
-Resource & Range in the runs & Price charged, or source of the range \\
+\textbf{Resource} & \textbf{Range in the runs} & \textbf{Price charged, or source of the range} \\
 \midrule
 Request rate & 10 to 60 requests a minute, drawn per seed (14,400 to 86,400 a day); 2, 5, 10 or 120 a minute for named profiles & A request costs the service \$0.1422 if it leaks (retail SMS price) \\
 Addresses & One address; a hosting ASN abroad; 500 to 50,000 residential addresses in the service's country, drawn per seed; 20 ASNs & \$3 per GB of proxy traffic at 6\,kB a request; pool sizes after \citet{mi2019resip} \\
@@ -167,43 +155,43 @@ Trust building & 500 identity-and-number pairs verify every code for 10 or 30 mi
 Knowledge and time & Every threshold, the tests' parameters and the workers' timing; attacks of 20\,min to 24\,h & -- \\
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{adjustwidth}
+\end{table}
 
-Three things the attacker cannot do in our main runs. It cannot forge an app attestation; therefore, a platform established from one is evidence rather than a claim; rooted devices and device farms break that assumption, and Section~\ref{sec:x8} gives the attacker a valid attestation. It cannot earn on a range that its partner does not terminate. It cannot make a stranger enter a code, so a code entered on a block that real users share is honest evidence about that block; what a code entered on the attacker's own number buys it, we measure rather than assume. The testbed holds a list of premium-rate prefixes that is complete in our generator, which is why the premium-prefix pumper leaks nothing; every pumper in the destination studies therefore uses standard-cost ranges the list does not know, the case \citet{sahin2021irsf} found for 70\% of advertised ranges. Attacks on a code after delivery and compromise of the service, its vendors, or the attestation providers are outside the model.
+Three things the attacker cannot do in our main runs. It cannot forge an app attestation; therefore, a platform established from one is evidence rather than a claim; rooted devices and device farms break that assumption, and Section~\ref{sec:x8} gives the attacker a valid attestation. It cannot earn on a range that its partner does not terminate. It cannot make a stranger enter a code, so a code entered on a block that real users share is honest evidence about that block; what a code entered on the attacker's own number buys it, we measure rather than assume. The testbed holds a list of premium-rate prefixes that is complete in our generator, which is why the premium-prefix pumper leaks nothing; every pumper in the destination studies therefore uses standard-cost ranges the list does not know, the case \citet{sahin2021irsf} found for 70\% of advertised ranges. Attacks on a code after delivery, such as the SIM swaps, interception, and replay that \citet{ali2020twofactor} reviewed for mobile money, and compromise of the service, its vendors, or the attestation providers are outside the model.
 
-\subsection{The testbed}
+\subsection{The Testbed}
 \label{sec:pipeline}
 The baseline, v1, is the registration endpoint as it stood before this work. It sends a code to any unregistered number once seven controls pass: a proxy list, a platform read from a client header that exempts apps from the reCAPTCHA and origin checks, a country allow-list, a body check, one message per number per minute, five requests per address per minute, and static caps per platform and country. Supplementary Section~S1 derives eight gaps from its rules, each an assumption that the attacker above breaks: a trusted client header, addresses assumed scarce, numbers sent to without validation, no notion of destination cost, limits per key only, counters that are checked and incremented in two operations, bulk and test paths without stronger authentication, and responses that name the control that refused.
 
-The testbed, v2, closes these gaps with the twelve steps of Fig.~\ref{fig:steps}, designed so that no message is paid for before every check passes and cheap checks run first. (The figure numbers its stages 1 to 12 in reading order; the text's Steps~0 to~11 follow the implementation.) Steps~0 to~4 establish who is asking: the platform from an App Attest or Play Integrity result, a server-signed session limited to three requests per ten minutes, throttles on the address, its /24 and its autonomous system, and, for web requests, the reCAPTCHA score and the origin. Steps~5 and~6 check what is asked: the number's country and cost class, sequential or narrow-range bursts, liveness, the verdict stage of its block, and the body. Step~7 computes a risk score from the request's signals and the conversion of its keys and chooses one of five tiers: allow, delay, challenge, downgrade to push or WhatsApp, or block. Steps~8 to~10 apply a per-number backoff, the source caps per source, platform, and country, multiplied by a factor of 0.25 to 1.5 that a baseline job learns from the pipeline's own hourly counters, and an operating mode set from the hourly budget. Step~11 reserves the hourly count, the spend, and any destination slot, each atomically, and enqueues the message. Every limit is released on a later refusal, and every refusal returns one uniform reply after at least 400\,ms.
+The testbed, v2, closes these gaps with the twelve steps of Figure~\ref{fig:steps}, designed so that no message is paid for before every check passes and cheap checks run first. (The figure numbers its stages 1 to 12 in reading order; the text's Steps~0 to~11 follow the implementation.) Steps~0 to~4 establish who is asking: the platform from an App Attest or Play Integrity result, a server-signed session limited to three requests per ten minutes, throttles on the address, its /24 and its autonomous system, and, for web requests, the reCAPTCHA score and the origin. Steps~5 and~6 check what is asked: the number's country and cost class, sequential or narrow-range bursts, liveness, the verdict stage of its block, and the body. Step~7 computes a risk score from the request's signals and the conversion of its keys and chooses one of five tiers: allow, delay, challenge, downgrade to push or WhatsApp, or block. Steps~8 to~10 apply a per-number backoff, the source caps per source, platform, and country, multiplied by a factor of 0.25 to 1.5 that a baseline job learns from the pipeline's own hourly counters, and an operating mode set from the hourly budget. Step~11 reserves the hourly count, the spend, and any destination slot, each atomically, and enqueues the message. Every limit is released on a later refusal, and every refusal returns one uniform reply after at least 400\,ms.
 
-\begin{figure*}[!t]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.64\textwidth]{fig10_steps.png}
-\caption{The twelve steps and the loop that feeds the next request.}
-\label{fig:steps}
-\end{figure*}
+\includegraphics[width=12.4cm]{fig10_steps.png}
+\caption{The twelve steps and the loop that feeds the next request.\label{fig:steps}}
+\end{figure}
 
 Every send then resolves through a feedback loop. It is \emph{verified} when its code is entered, \emph{fails} after five incorrect attempts, or two minutes past the delivery receipt, and is \emph{undelivered} without a receipt in 60\,s or with a failed one; only the first two count. The outcome is counted on every key the send carries, from the address to the destination block; a fine key with 50 resolved sends and fewer than 10\% of them verified is denylisted for 24 hours; and a verification marks the number trusted, which exempts the client from the destination policies. All state lives in one store, Redis in production, and an in-memory twin with the same rules in the simulator, so the outcome of one send changes the judgment of the next. Supplementary Section~S2 gives the pipeline as implemented (Algorithm~S2), its architecture, the risk score, and the loop's recovery semantics.
 
-\subsection{Destination policies}
+\subsection{Destination Policies}
 \label{sec:blocks}
 A pumper is confined to its partner's range but can rotate numbers and blocks within it. Destination policies are keyed on the first eight digits of the national number, a block of 10,000 numbers (Section~\ref{sec:x3} varies the key); protection weakens as the pumper spreads.
 
-\paragraph{Sequential tests} The conversion statistic assumes that users verify with $p_\ell = 0.8$ and a flooder with $p_a = 0.1$: a failure adds $\ln\frac{1-p_a}{1-p_\ell} = 1.50$, a verification $\ln\frac{p_a}{p_\ell} = -2.08$. The speed statistic assumes that a machine enters a verified code within five seconds with $q_a = 0.9$ and a person with $q_\ell = 0.2$, because autofill removes the keystroke~\citep{google_smsretriever,wicg_webotp}; it adds $1.50$ or $-2.08$. A verdict is issued, and both statistics are reset when either exceeds $h = \ln 1000 = 6.91$. The floor $S_t = \max(-ch,\, S_{t-1} + \text{increment})$ sets the memory: unbounded $c$ is Wald's test, $c = 0$ Page's cumulative sum; the default is $c = 1$. A first verdict makes the block's first-time clients pass a challenge for an hour; a second within the hour moves them off SMS, refusing those without another channel. The four probabilities are assumptions, not estimates; Section~\ref{sec:x1} varies each and sets them from the traffic.
+\textit{Sequential tests.} The conversion statistic assumes that users verify with $p_\ell = 0.8$ and a flooder with $p_a = 0.1$: a failure adds $\ln\frac{1-p_a}{1-p_\ell} = 1.50$, a verification $\ln\frac{p_a}{p_\ell} = -2.08$. The speed statistic assumes that a machine enters a verified code within five seconds with $q_a = 0.9$ and a person with $q_\ell = 0.2$, because autofill removes the keystroke~\citep{google_smsretriever,wicg_webotp}; it adds $1.50$ or $-2.08$. A verdict is issued, and both statistics are reset when either exceeds $h = \ln 1000 = 6.91$. The floor $S_t = \max(-ch,\, S_{t-1} + \text{increment})$ sets the memory: unbounded $c$ is Wald's test, $c = 0$ Page's cumulative sum; the default is $c = 1$. A first verdict makes the block's first-time clients pass a challenge for an hour; a second within the hour moves them off SMS, refusing those without another channel. The four probabilities are assumptions, not estimates; Section~\ref{sec:x1} varies each and sets them from the traffic.
 
-\paragraph{Counters} A counter limits the number of SMS sent per block in a daily or short refilling window. Step~11 reserves a slot and decides the stage in one atomic operation, so that concurrent requests cannot skip the challenge. Beyond the limit, a graded counter challenges first-time clients, and past twice the limit moves them off SMS; a refusing counter refuses. Clients with verified history are exempt from both policies; therefore, a code entered on a pumper's number can buy that number an exemption; an optional budget bounds the exemptions per minute per source and country (Section~\ref{sec:x8}). We also explored the counter combined with the tests.
+\textit{Counters.} A counter limits the number of SMS sent per block in a daily or short refilling window. Step~11 reserves a slot and decides the stage in one atomic operation, so that concurrent requests cannot skip the challenge. Beyond the limit, a graded counter challenges first-time clients, and past twice the limit moves them off SMS; a refusing counter refuses. Clients with verified history are exempt from both policies; therefore, a code entered on a pumper's number can buy that number an exemption; an optional budget bounds the exemptions per minute per source and country (Section~\ref{sec:x8}). We also explored the counter combined with the tests.
 
-\paragraph{The external baseline} Release 2.10.0 adds the prefix quarantine of \citet{zaliskyi2026ait}. Sends are counted per prefix in fixed, clock-aligned five-minute windows; the send that would exceed the threshold is refused and puts the prefix in quarantine for 24 hours, during which every request to it is refused, with no exemption, as in the original. The prefix is a number less its last three digits, 1,000 numbers, as published, or our 10,000-number block. We use one threshold where the original has a day and a night threshold, and we did not implement its unique-recipient variant: in our traffic, almost every send goes to a distinct number, so it would count the same thing.
+\textit{The external baseline.} Release 2.10.0 adds the prefix quarantine of \citet{zaliskyi2026ait}. Sends are counted per prefix in fixed, clock-aligned five-minute windows; the send that would exceed the threshold is refused and puts the prefix in quarantine for 24 hours, during which every request to it is refused, with no exemption, as in the original. The prefix is a number less its last three digits, 1,000 numbers, as published, or our 10,000-number block. We use one threshold where the original has a day and a night threshold, and we did not implement its unique-recipient variant: in our traffic, almost every send goes to a distinct number, so it would count the same thing.
 
-\subsection{Leakage estimates}
+\subsection{Leakage Estimates}
 \label{sec:model}
 We compared the SMS sent to a pumper's numbers over an attack of $T \le 60$ minutes, by a pumper that solves no challenge and has no verified history. Against the sequential tests, one reaching $B$ blocks with $N$ requests at rate $\lambda$ leaks about
 \begin{equation}
 L \approx \min\bigl(N,\; kB + \lambda\,\tau\bigr),
 \label{eq:leak}
 \end{equation}
-before its first verdict, where $k = \lceil h/1.50 \rceil = 5$ and $\tau$, the time a send stays unresolved, is the resolution timeout plus the delivery delay plus half the timeout worker's period (2.55 minutes) if the carrier never verifies, and seconds if it verifies at once. Judged, such a pumper is held for the verdict's hour; therefore, for $T \le 60$, Eq.~\eqref{eq:leak} also estimates the attack's total. A carrier verifying a share $\sigma$ of codes with a human-like delay gives the conversion statistic an expected increment of $\sigma(-2.08) + (1-\sigma)(1.50)$, zero at $\sigma^{*} = 0.42$; above it, the statistic drifts away from a verdict and the leakage approaches $N$.
+before its first verdict, where $k = \lceil h/1.50 \rceil = 5$ and $\tau$, the time a send stays unresolved, is the resolution timeout plus the delivery delay plus half the timeout worker's period (2.55 minutes) if the carrier never verifies, and seconds if it verifies at once. Judged, such a pumper is held for the verdict's hour; therefore, for $T \le 60$, Equation~\eqref{eq:leak} also estimates the attack's total. A carrier verifying a share $\sigma$ of codes with a human-like delay gives the conversion statistic an expected increment of $\sigma(-2.08) + (1-\sigma)(1.50)$, zero at $\sigma^{*} = 0.42$; above it, the statistic drifts away from a verdict and the leakage approaches $N$.
 
 A counter of $q$ sends per block opens a window with the first reserved SMS of the block. A pumper that finds its blocks' counters empty sends at most
 \begin{equation}
@@ -215,13 +203,13 @@ whatever its carrier does with the codes; a window that a legitimate send has al
 B\,(q w - k) < \lambda\tau .
 \label{eq:cross}
 \end{equation}
-Eq.~\eqref{eq:cross} is the algebraic crossing of two simplified quantities; it is not an empirically established switching point. The quarantine requires no estimate: a pumper that stays at or below its threshold on a prefix is never stopped, whereas the first send beyond it loses the prefix for a day, for the pumper, and for every user of that prefix.
+Equation~\eqref{eq:cross} is the algebraic crossing of two simplified quantities; it is not an empirically established switching point. The quarantine requires no estimate: a pumper that stays at or below its threshold on a prefix is never stopped, whereas the first send beyond it loses the prefix for a day, for the pumper, and for every user of that prefix.
 
-% ---------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Methodology}
 \label{sec:method}
 
-\subsection{Implementation and releases}
+\subsection{Implementation and Releases}
 \label{sec:impl}
 The pipeline is approximately 4,000 lines of Python on in-memory and Redis backends, a research prototype with 462 tests. The results in Section~\ref{sec:results} come from release 2.9.0; release 2.9.1 changed only the manuscript and runs the same code. Release 2.10.0 adds the external baseline, a device farm with valid attestation, lost, late, and reordered vendor callbacks, and a per-send log. Each addition is off by default and leaves the specification of every earlier run unchanged; replaying a stratified sample of 62 recorded runs (two per study) with release 2.10.0 reproduced every recorded field of all 62.
 
@@ -233,52 +221,51 @@ After a warm-up of ten minutes (30 or 130 for pumping), the attack runs over leg
 
 Brackets in the text and tables and bars in the figures are 95\% percentile bootstrap intervals over seeds, paired per seed for differences. They describe variation under our generator, the spread of a result when the same simulated world is drawn again; they do not describe uncertainty about real traffic and do not widen when an assumption is incorrect. Wherever an interval appears below, it carries that meaning and no other meaning.
 
-\subsection{Protocols and the status of the evidence}
+\subsection{Protocols and the Status of the Evidence}
 \label{sec:protocols}
 We wrote three protocols and committed each before its runs. The first fixed the main study, the matched comparison, and a robustness study over 12 shifted points and a held-out family of workloads, with claims C1--C5 that we count as holding if true in 90\% of cells, a benchmark convention, not a confidence level. The matched comparison changes only the destination policy and selects on tuning seeds the least leakage summed over four concentrated pumpers among settings at or above the \emph{tuning target}, the default completion minus 0.5 points. We wrote the second protocol (claims K1--K5 on the frozen counter) after the matched comparison had selected its counters, and the third after the editorial decision on an earlier version of this article, with every earlier result being known. The third tunes the external baseline with the matched comparison's own rule on its own tuning seeds, runs nine further studies on seeds never used before, retunes no earlier policy, and states no claims; every cell is reported.
 
-\begin{table*}[!t]
-\caption{What each piece of evidence is.}
-\label{tab:status}
-\scriptsize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\begin{table}[H]
+\caption{What each piece of evidence is.\label{tab:status}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\footnotesize
+\begin{tabular*}{\fulllength}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
 \toprule
-Evidence & Written and committed & Seeds & Status \\
+\textbf{Evidence} & \textbf{Written and committed} & \textbf{Seeds} & \textbf{Status} \\
 \midrule
 Source-side studies; claims C1--C5 (Section~\ref{sec:rq1}) & Protocol 1, before the runs & 0--29; robustness points & Confirmatory for C1--C5 (90\% of cells); the rest were descriptive. A fix to the pairing of attack and no-attack runs followed a failed first run \\
 Matched comparison: selection and evaluation (Section~\ref{sec:target}) & Protocol 1, before the runs & Tuning 100--102; evaluation 0--9 & Confirmatory selection rule; the evaluation is on seeds not used for selection \\
 Frozen counter on held-out traffic; claims K1--K5 (Section~\ref{sec:heldout}) & Protocol 2, after the matched comparison had selected the counters, before its runs & Held-out points & Confirmatory for the frozen setting, but not blind: the claims were written knowing which counters had won. K3 and K5 failed \\
 Shared-block pumper, boundary, adaptive attackers, poisoner (Sections~\ref{sec:attacked}--\ref{sec:boundary}) & Protocol 2, before the runs & 300--309; 300--304 & Descriptive; the counter combined with the tests is exploratory \\
-Leakage estimates, Eqs.~\eqref{eq:leak}--\eqref{eq:cross} & Derived from the rules; checked after the runs & -- & A post hoc check of unfitted estimates, not a prediction made in advance \\
+Leakage estimates, Equations~\eqref{eq:leak}--\eqref{eq:cross} & Derived from the rules; checked after the runs & -- & A post hoc check of unfitted estimates, not a prediction made in advance \\
 External baseline and the assumption studies (Section~\ref{sec:review}) & Protocol 3, after the editorial decision, before the runs & Tuning 100--102; 0--9; 7000--7009 & Descriptive, no claims; designed knowing every earlier result. The external baseline is selected by protocol 1's rule \\
 The quarantine on our block in the later studies (Supplementary Section~S8) & A script written after the external baseline's first results, outside the protocol & 7000--7009 & Exploratory \\
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{adjustwidth}
+\end{table}
 
 Table~\ref{tab:status} states what each piece of evidence is. Only C1--C5 and the matched comparison's selection were written before the results they test could be known; protocol 2 was written after its winners were known, so its passing claims confirm a frozen setting on new traffic, not a hypothesis formed blind. Everything else is a description under a committed design.
 
-\subsection{Designs and metrics}
+\subsection{Designs and Metrics}
 \label{sec:metrics}
 We evaluated seven designs: v1, v1 with an attested platform, a budget-only design, block-limit (a refusing counter of five sends per block per day), v2 minus each block test, and v2. A seed is \emph{contained} when leakage remains at most 5\% of the attack rate from some minute to the window's end, for five minutes or more. \emph{Attributable} loss compares the same requests with the policy enforced and absent, in points of offered users: on attack-free traffic, we call it the \emph{benign cost}, and on the attacked trace, the \emph{extra harm} relative to the attacked no-policy arm. \emph{Degradation} compares the attacked trace with attack-free operation under the same policy.
 
-% ---------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Results}
 \label{sec:results}
 
-\subsection{The source side}
+\subsection{The Source Side}
 \label{sec:rq1}
 
-\begin{table}[!t]
-\caption{What each design leaks and what users pay for it.}
-\label{tab:headline}
+\begin{table}[H]
+\caption{What each design leaks and what users pay for it.\label{tab:headline}}
 \footnotesize
-\setlength{\tabcolsep}{2.8pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-& \multicolumn{3}{c}{caps lifted: leaked} & \multicolumn{3}{c}{caps on, v2} \\
+& \multicolumn{3}{c}{\textbf{caps lifted: leaked}} & \multicolumn{3}{c}{\textbf{caps on, v2}} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Attacker & v1 & BL & v2 & leaked & refused & completed \\
+\textbf{Attacker} & \textbf{v1} & \textbf{BL} & \textbf{v2} & \textbf{leaked} & \textbf{refused} & \textbf{completed} \\
 \midrule
 \tablerows{tables/headline.tex}
 \bottomrule
@@ -289,201 +276,205 @@ Table~\ref{tab:headline} lists the leaked share (\%, mean of per-run shares) of 
 
 A residential attacker with farmed CAPTCHA scores is not contained. The farm leaks 99.5\% with caps lifted under every design because it uses an address and a fingerprint once and shares its country, prefix, and residential ASN with every legitimate user, so reputation built from outcomes cannot separate it (claim C2, at least 90\% leaked with caps lifted, held in 34 of 36 cells). The adaptive cap holds it to 229 [215, 244] messages, 46\%, by refusing 54\% [47, 60] of first-time users, so 45.5\% complete instead of 76.4\% under v1: rationing, not containment (claim C5 held in 36 of 36 cells). What rationing costs depends on how well the cap tracks the legitimate rate. The cap above belongs to an oracle job that is told that rate every minute; the deployed job, which learns it from the pipeline's hourly counters, leaked 193 [161, 229] messages with a clean three-week profile, 340 [239, 441] more on a cold start, 106 [62, 151] more with a profile learned before the legitimate rate changed, and 45 [10, 77] more with a profile an attacker had poisoned. The oracle is therefore a lower bound on what rationing costs a service whose legitimate rate moves. Supplementary Section~S5 reports every design, the ablation of the layers, and the sweeps.
 
-\subsection{Pumping against the tests}
+\subsection{Pumping Against the Tests}
 \label{sec:pumping}
 We ran concentrated pumpers on three blocks with caps lifted over ten seeds, about 574 requests in 20 minutes. A carrier that never verified leaked 570 [419, 736] messages under v1 and 90 [71, 114] under the v2 default, which contained all ten runs at minute 3.5 [3.1, 3.9]; a carrier that buys every challenge solution leaked 106 [87, 127]. The speed test catches a carrier verifying within a second at 19 [17, 21] messages. The carrier verifying 60\% of its codes with human-like delay was contained in none of the ten runs: its first verdict came at minute 11.6 on average and 452 [365, 539] messages leaked; in an hour, 1,067 [839, 1,310] leaked and two of ten runs were contained. Claim C3 (containment with at most 30\% leaked) held in 36 of 36 cells.
 
-\subsection{Counting against testing}
+\subsection{Counting Against Testing}
 \label{sec:matched}
 
-\begin{table*}[!t]
-\caption{Destination policies at the service target, with the external baseline selected by the same rule.}
-\label{tab:matched}
+\begin{table}[H]
+\caption{Destination policies at the service target, with the external baseline selected by the same rule.\label{tab:matched}}
+\begin{adjustwidth}{-\extralength}{0cm}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\begin{tabular*}{\fulllength}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
 \toprule
-Setting (selected as) & NV & IV & HL & CB & Compl. & Benign & Chall. & Ref. & Events \\
+\textbf{Setting (selected as)} & \textbf{NV} & \textbf{IV} & \textbf{HL} & \textbf{CB} & \textbf{Compl.} & \textbf{Benign} & \textbf{Chall.} & \textbf{Ref.} & \textbf{Events} \\
 \midrule
 \tablerows{tables/matched.tex}
 \midrule
 \tablerows{tables/matched_external.tex}
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{adjustwidth}
+\end{table}
 
-\subsubsection{At a service target}
+\subsubsection{At a Service Target}
 \label{sec:target}
 Table~\ref{tab:matched} reports the matched comparison at 200 blocks (144 legitimate sends per block a day; tuning seeds 100--102, evaluation seeds 0--9): 20-minute leakage against the never-verifying (NV), instant (IV), human-like (HL), and challenge-buying (CB) carriers, and, from 24-hour attack-free runs at 65\% conversion, completion, benign cost (points), users challenged and refused, and verdict events a day; the tuning target is 63.95\%. A setting is named by its rule, threshold, and credit, so $T300$, $c0$ is the test with threshold 300 and no credit. Paired per seed against the default tests, the selected counter leaked 66 [47, 89] fewer messages against the never-verifying carrier, 428 [340, 515] fewer against the human-like one, and 58 [39, 79] fewer against the challenge buyer, and 6 [3, 7] more against the instant verifier. The sequential setting selected at the tuning target holds the human-like carrier to 126 messages only by raising 334 false verdict events a day, and misses the target by 0.18 points on the evaluation seeds. The graded counter of four sends per block per ten minutes leaks 24 against each outcome-reading carrier and 48 against the challenge buyer, at 0.06 points; a daily counter leaks 319 to 409. The last two rows are the external baseline (Section~\ref{sec:x0}).
 
 The comparison is not neutral, and we state how. The counter's quota was selected against the traffic it was evaluated on, while the tests kept parameters fixed in advance; the four pumpers that decided the selection are also the ones it is reported against; and protocol 2 was written after the counter had won. Section~\ref{sec:x1} sets the tests' parameters from the traffic, as the counter's quota is, and Section~\ref{sec:x7} runs eight attackers that had no part in any selection.
 
-\begin{table*}[!t]
-\caption{The frozen counter on seeds and workloads that it had never seen.}
-\label{tab:claims}
+\begin{table}[H]
+\caption{The frozen counter on seeds and workloads that it had never seen.\label{tab:claims}}
+\begin{adjustwidth}{-\extralength}{0cm}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l>{\raggedright\arraybackslash}p{7.6cm}rr>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\begin{tabular*}{\fulllength}{@{\extracolsep{\fill}}l>{\raggedright\arraybackslash}p{7.6cm}rr>{\raggedright\arraybackslash}p{4.6cm}@{}}
 \toprule
-Claim & Statement & True / cells & IV & Result \\
+\textbf{Claim} & \textbf{Statement} & \textbf{True / cells} & \textbf{IV} & \textbf{Result} \\
 \midrule
 \tablerows{tables/claims.tex}
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{adjustwidth}
+\end{table}
 
-\subsubsection{On held-out traffic}
+\subsubsection{On Held-Out Traffic}
 \label{sec:heldout}
 Table~\ref{tab:claims} covers 12 shifted points of the held-out family, three seeds each, with a 20-minute pumper on three blocks real users share; a claim holds if true in 90\% of cells, which share workloads and seeds and are not independent, and IV marks the instant verifier's cells. Frozen and run on this family, the counter leaked 33, 34, 33, and 62 messages against the four carriers, where the default tests leaked 287, 36, 344, and 287, and no policy 451 to 1,857, at a benign cost of 0.13 [0.09, 0.17] points. It failed both claims about the users' service under attack. K3, an attributable loss under attack of at most half a point, held in 127 of 144 cells (88\%); 13 of the 17 cells that broke it lie at the three points with the most legitimate traffic, where users and pumper compete for one quota. K5, a loss under attack no more than a quarter point above the default tests', held in 93 of 144 cells (65\%) and failed at 11 of the 12 points. The counter therefore met its claims about leakage and attack-free cost, and failed its claims about what users pay while a pumper shares their blocks. Counters selected for sparser traffic cost 4.7 and 5.8 points here even without an attack: the quota must match the traffic.
 
-\begin{table*}[!t]
-\caption{A pumper on blocks that real users share: what leaks and who pays.}
-\label{tab:attacked}
+\begin{table}[H]
+\caption{A pumper on blocks that real users share: what leaks and who pays.\label{tab:attacked}}
+\begin{adjustwidth}{-\extralength}{0cm}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\begin{tabular*}{\fulllength}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
- & & \multicolumn{2}{c}{Extra harm against} & \multicolumn{2}{c}{Degradation against} & Benign \\
- & & \multicolumn{2}{c}{attacked, no policy} & \multicolumn{2}{c}{attack-free, same policy} & cost \\
+& & \multicolumn{2}{c}{\textbf{Extra harm against}} & \multicolumn{2}{c}{\textbf{Degradation against}} & \textbf{Benign} \\
+& & \multicolumn{2}{c}{\textbf{attacked, no policy}} & \multicolumn{2}{c}{\textbf{attack-free, same policy}} & \textbf{cost} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}
- & Leaked & all users & attacked & all users & attacked & all \\
-Policy & (SMS) & ($\approx$1,200) & blocks ($\approx$18) & & blocks & users \\
+& \textbf{Leaked} & \textbf{all users} & \textbf{attacked} & \textbf{all users} & \textbf{attacked} & \textbf{all} \\
+\textbf{Policy} & \textbf{(SMS)} & \textbf{($\approx$1,200)} & \textbf{blocks ($\approx$18)} & & \textbf{blocks} & \textbf{users} \\
 \midrule
 \tablerows{tables/attacked_a.tex}
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{adjustwidth}
+\end{table}
 
-\subsubsection{When the pumper shares users' blocks}
+\subsubsection{When the Pumper Shares Users' Blocks}
 \label{sec:attacked}
 Table~\ref{tab:attacked} reports a pumper on three blocks real users share, about 18 of the roughly 1,200 users of a run (60-min attacks at 200 blocks, seeds 300--309). Leakage is summed over the four carriers' runs of a seed; harm is net completions lost in points, averaged over the carriers. The two pairs of columns answer different questions. Extra harm sets each policy against no policy on the same attacked trace: a negative value means the policy let more of those users complete than no policy did, because without a destination policy the pumper exhausts the shared blocks' traffic and the hourly budget, and every user behind them waits or fails. Degradation sets each policy against its own attack-free run: it is what the attack still costs users after the policy has acted. Averaged over all users, every number is a fraction of a point, because only 1.5\% of users sit on an attacked block; the attacked-block columns show where the harm falls. Against the attacked no-policy arm, the counter cost all users nothing on average and gained the attacked blocks' users three points; with the human-like carrier alone, it cost them 1.9. Against attack-free operation, every policy left those users 5 to 9 points worse off on average (8 with none): none shields the users of a block an attacker shares. Counter and tests together, explored outside the frozen claims, leaked least.
 
-\subsubsection{The counter's boundary}
+\subsubsection{The Counter's Boundary}
 \label{sec:boundary}
-Fig.~\ref{fig:boundarya} plots the cost of the counter to the users of a busy block (seeds 300--304; means over five seeds with 95\% intervals): the attributable loss of three hot blocks' users, in points of completion, against the legitimate rate on those blocks, attack-free (hollow markers) and with a never-verifying pumper on the same blocks (filled); the dotted line is the counter's quota of four. Attack-free, the counter costs a block's users nothing at one send per ten minutes, 2.3 points at four and 5.5 at eight, since most challenged users complete or switch to WhatsApp; without WhatsApp, eight sends cost 13.2, and a 30-minute launch at three times the normal rate costs 16. With a pumper on the same blocks, both policies turn that cost into a gain at up to four sends per ten minutes (the counter 6 to 15 points, the tests 1 to 10); at eight sends, both cost their users again, the counter 4 points and the tests 9.
+Figure~\ref{fig:boundarya} plots the cost of the counter to the users of a busy block (seeds 300--304; means over five seeds with 95\% intervals): the attributable loss of three hot blocks' users, in points of completion, against the legitimate rate on those blocks, attack-free (hollow markers) and with a never-verifying pumper on the same blocks (filled); the dotted line is the counter's quota of four. Attack-free, the counter costs a block's users nothing at one send per ten minutes, 2.3 points at four and 5.5 at eight, since most challenged users complete or switch to WhatsApp; without WhatsApp, eight sends cost 13.2, and a 30-minute launch at three times the normal rate costs 16. With a pumper on the same blocks, both policies turn that cost into a gain at up to four sends per ten minutes (the counter 6 to 15 points, the tests 1 to 10); at eight sends, both cost their users again, the counter 4 points and the tests 9.
 
-\begin{figure}[!t]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.88\columnwidth]{fig7a_service}
-\caption{What the counter costs the users of a busy block.}
-\label{fig:boundarya}
+\includegraphics[width=8.6cm]{fig7a_service}
+\caption{What the counter costs the users of a busy block.\label{fig:boundarya}}
 \end{figure}
 
-The counter's advantage is confined to a pumper that is concentrated on a few blocks and does not pace itself. Over 20 min at full rate, the counter leaked 25 and 81 messages on 3 and 10 blocks, where the tests leaked 110 and 144, the two leaked about the same on 30 blocks (235 against 242), and from 100 blocks on both approached the no-policy line of about 700 (Supplementary Fig.~S2). Paced to the quota, the pumper leaked under the counter what the quota allows, which is what it leaks with no policy: 24 messages on three blocks in 20 min and 71 in an hour.
+The counter's advantage is confined to a pumper that is concentrated on a few blocks and does not pace itself. Over 20 min at full rate, the counter leaked 25 and 81 messages on 3 and 10 blocks, where the tests leaked 110 and 144, the two leaked about the same on 30 blocks (235 against 242), and from 100 blocks on both approached the no-policy line of about 700 (Supplementary Figure~S2). Paced to the quota, the pumper leaked under the counter what the quota allows, which is what it leaks with no policy: 24 messages on three blocks in 20 min and 71 in an hour.
 
-Fig.~\ref{fig:boundaryc} shows the hour-long attack at full rate against the estimates of Section~\ref{sec:model}, computed from each run's offered requests, offered rate, and configured timeouts, nothing fitted, and drawn hollow on dotted lines. The default tests leaked 110, 144, and 242 messages on 3, 10, and 30 blocks, against 105, 139, and 240 from Eq.~\eqref{eq:leak}, and the counter 71, 240, and 679 against its bound of 72, 240, and 720. With these unfitted inputs, Eq.~\eqref{eq:cross} ordered the policies' mean leakage in 18 of 18 decisive cells, and in 17 with the warm-start term, missing where the two estimates differ by 0.8 messages. The crossing is algebraic, near five blocks for an hour, and not a measured switching point.
+Figure~\ref{fig:boundaryc} shows the hour-long attack at full rate against the estimates of Section~\ref{sec:model}, computed from each run's offered requests, offered rate, and configured timeouts, nothing fitted, and drawn hollow on dotted lines. The default tests leaked 110, 144, and 242 messages on 3, 10, and 30 blocks, against 105, 139, and 240 from Equation~\eqref{eq:leak}, and the counter 71, 240, and 679 against its bound of 72, 240, and 720. With these unfitted inputs, Equation~\eqref{eq:cross} ordered the policies' mean leakage in 18 of 18 decisive cells, and in 17 with the warm-start term, missing where the two estimates differ by 0.8 messages. The crossing is algebraic, near five blocks for an hour, and not a measured switching point.
 
-\begin{figure}[!t]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.88\columnwidth]{fig7c_security60}
-\caption{Leakage in 1 h, measured and estimated from the rules.}
-\label{fig:boundaryc}
+\includegraphics[width=8.6cm]{fig7c_security60}
+\caption{Leakage in 1 h, measured and estimated from the rules.\label{fig:boundaryc}}
 \end{figure}
 
 Against adaptive attackers, the counter held a threshold-aware carrier, a receipt faker, and a concentrated trust builder to 24 to 36 messages (502 to 665 under the default tests), but not trust builders on random numbers (577, as under the default). These are the leakages of the adaptations we scripted, not upper bounds on what an adaptive attacker can get; Section~\ref{sec:x5} extends them to a day.
 
-\subsection{The cost to legitimate users}
+\subsection{The Cost to Legitimate Users}
 \label{sec:fp}
 On one block, 20,000 Monte Carlo trials per cell give the probability of a verdict within 30 legitimate sends: 0.09\% [0.06, 0.14] at 80\% conversion with 20\% autofill, 1.9\% at 65\%, and 19.5\% at 50\%. Over 24 hours, the default tests raise 0.5 verdict events a day on 200 busy blocks at 80\% conversion and 6.5 at 65\%, where they meet 30 of about 28,800 requests (claim C4 held in 18 of 18 cells). Outcome tests also provide an attacker with a way to deny service. A poisoner flooding for 20 minutes the 20 blocks legitimate users concentrate on raises 16 verdict events; against observe-only operation on the same trace, enforcement costs 12.7 [4.6, 22.9] completions, 3.1\% of users. One that stops after ten minutes leaves verdicts meeting 406.5 requests afterwards, an attributable loss of 46.2 [16.9, 79.8] completions. Grading limits the harm; it caps it neither at the challenge nor at the attack duration.
 
-% ---------------------------------------------------------------------------
-\section{Testing the assumptions}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Testing the Assumptions}
 \label{sec:review}
 
 The comparison in Section~\ref{sec:matched} rests on choices that a reader can fairly doubt. Table~\ref{tab:summary} lists them with what happened when each was relaxed under protocol 3: nothing was retuned except the external baseline, every study ran on seeds never used before, and every cell was reported in Supplementary Section~S7. The studies are descriptive, and their intervals describe the generator's variability, not uncertainty about real traffic.
 
-\begin{table*}[!t]
-\caption{The assumptions relaxed and what happened; leakage is in messages per 20-minute attack unless stated, and costs are in points of completion.}
-\label{tab:summary}
-\scriptsize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{6.9cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\begin{table}[H]
+\caption{The assumptions relaxed and what happened; leakage is in messages per 20-minute attack unless stated, and costs are in points of completion.\label{tab:summary}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\footnotesize
+\begin{tabular*}{\fulllength}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{6.9cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
 \toprule
-Assumption & What was varied & Outcome & Detail \\
+\textbf{Assumption} & \textbf{What was varied} & \textbf{Outcome} & \textbf{Detail} \\
 \midrule
 \tablerows{tables/review_summary.tex}
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{adjustwidth}
+\end{table}
 
-\subsection{An external baseline on the same traffic}
+\subsection{An External Baseline on the Same Traffic}
 \label{sec:x0}
 We ran the fixed-window quarantine of \citet{zaliskyi2026ait} (Section~\ref{sec:blocks}) on the matched comparison's traffic and tuned it by the matched comparison's own rule, over thresholds of 1 to 16 sends per prefix per five minutes on tuning seeds 100--102. On the published 1,000-number prefix, the rule selected two sends per five minutes, and on our 10,000-number block six; lower thresholds missed the service target. Table~\ref{tab:matched} adds both selections, evaluated like the frozen policies on seeds 0--9. On the published prefix, the quarantine let 96 [87, 107] messages through to each pumper, whatever its carrier did with the codes: 72 [63, 83] more than the counter against the three carriers that do not buy challenges, and 356 [259, 450] fewer than the default tests against the human-like carrier, at a benign cost of 0.20 points. On our block, it let 19 [18, 21] through, 5 [3, 6] fewer than the counter, at 0.03 [0.00, 0.07] points. In the setting where the counter was selected, then, an external baseline tuned by the same rule matched or beat it on both counts.
 
 The difference lies past the threshold. The counter challenges first-time clients and refills every ten minutes; the quarantine refuses everyone for a day, so on a pumper's own blocks, it ends a concentrated attack within one window. On blocks that users share, the same rule is a denial of service that anyone can trigger with three messages in five minutes: with a pumper on three shared blocks for an hour, the published quarantine cost those blocks' users 38 to 43 points, where the counter gained them 10 to 15 (Section~\ref{sec:x4}). Protocol 3 carried the published form into later studies; the block form, which performed better here, we ran through them afterwards as an exploratory supplement (Supplementary Section~S8): it held every concentrated pumper to 19 messages a day, and on a day with sign-up campaigns, it cost all users 13.69 [13.18, 14.09] points.
 
-\subsection{The tests' parameters and the user model}
+\subsection{The Tests' Parameters and the User Model}
 \label{sec:x1}
 We moved each of the four assumed probabilities of the default tests in turn, and then set the tests from the simulated traffic as the counter's quota was set: $p_\ell$ at the simulated conversion of 0.65 and $q_\ell$ at the share of simulated users who enter a code within five seconds, 0.203 (seeds 7000--7009; Supplementary Table~S3). The other three carriers barely noticed. The human-like carrier decided the comparison, and it moved with the assumed user conversion: 206 [179, 233] at $p_\ell = 0.9$, 481 [381, 576] at the default 0.8, and 699 [548, 839] at 0.65. Moving $p_\ell$ up costs false alarms: 77.6 verdict events a day at 65\% conversion against 11.6 at the default. Fitted to the traffic, the tests raised 0.8 events a day and let the human-like carrier through as freely as at $p_\ell = 0.65$; with $T300$, $c0$ they held it to 216 [187, 251] at 32.8 events a day. No setting came near the counter's 24. Fitting the tests to the traffic does not close the gap, because a carrier that enters enough of its codes slowly, more than 42\% at the default parameters, drives both statistics away from a verdict (Section~\ref{sec:model}).
 
 Varying the user model one parameter at a time moved the tests, not the counter (Supplementary Table~S4). The counter's attack-free cost stayed between 0.03 and 0.06 points in every variant except one: when only 70\% of users complete a challenge, it cost 0.15 [0.12, 0.17]. At 50\% conversion, the default tests raised 156 verdict events a day and cost 0.12 points, and when half the users autofilled their codes, so that a fast entry no longer marked a machine, 136 events and 0.12 points. With no WhatsApp, the tests cost the users of blocks a pumper shared 8.7 [6.1, 11.2] points, because a second verdict moves first-time users off SMS and refuses those without another channel, while the counter gained them 25.3.
 
-\subsection{The size of the destination key}
+\subsection{The Size of the Destination Key}
 \label{sec:x3}
 We varied the key from 100,000 numbers to 1,000 against pumpers whose three ranges had the same three sizes (seeds 7000--7009; Supplementary Table~S5). A key at least as large as the pumper's ranges held it as in the main study: the counter allowed 24 to 27 messages through. A key smaller than the ranges let the pumper spread across many keys: on 100,000-number ranges the counter leaked 233 with a 10,000-number key and 695 with a 1,000-number key, against 711 with no policy. A larger key costs more: the counter's attack-free cost rose from 0.04 points at 10,000 numbers to 0.14 at 100,000. The block should therefore be at least as large as the ranges a pumper is sold, which are hard to know in advance when providers subdivide hijacked blocks~\citep{sahin2021irsf}.
 
-\subsection{Diurnal traffic and campaigns}
+\subsection{Diurnal Traffic and Campaigns}
 \label{sec:x4}
 We replaced the stationary stream, over 24 hours on 200 blocks (seeds 7000--7004; Supplementary Table~S6), with a diurnal day and with that day plus two one-hour sign-up campaigns at four times its rate. The default tests barely noticed: 0.01 points in every shape. The counter, whose quota was fitted to the flat stream, cost 0.04 points on it, 0.12 on the diurnal day and 1.03 [0.97, 1.09] with campaigns, when it challenged 12.6\% of users against 2.4\% on the flat day. The published quarantine cost 0.18, 0.35 and 2.62 [2.51, 2.74] points, refusing 5.4\% of users with campaigns against 1.4\% with no policy. A quota or a threshold fitted to average traffic therefore charges a campaign's users for its own surge; the outcome tests, which read conversion rather than volume, do not. With a never-verifying pumper on three shared blocks for an hour and the legitimate rate at 1, 1.6 and 4 times its base (seeds 7000--7009), the counter let 80 or 81 messages through at every rate and gained the attacked blocks' users 10 to 15 points, but at four times the rate it cost all users 1.47 [1.41, 1.54] points.
 
-\subsection{Day-long attacks and what they cost}
+\subsection{Day-Long Attacks and What They Cost}
 \label{sec:x5}
 Table~\ref{tab:x5} extends five pumpers to a day (seeds 7000--7004; 24 hours after a 30-minute warm-up, users on 200 blocks, the concentrated pumpers on three blocks of their own). Even with no destination policy, the testbed's risk score and denylist held the never-verifying pumper to 1,034 [646, 1,792] messages in a day. A carrier that enters 60\% of its codes after 30\,s defeats those layers: with no destination policy, it got 43,909 [25,643, 59,021] messages through in a day, \$6,244 at the retail price of \$0.1422; the default tests held it to 19,277 [15,767, 22,753], the counter to 2,432 [2,106, 2,695] (\$346 a day), and the quarantine to 109 [79, 154]. The quarantine held every concentrated pumper to about a hundred messages a day whatever its carrier did with the codes, at 0.23 to 0.27 points of completion over the day, against 0.05 or less for the other policies. Spread over 30 blocks or paced to the counter's quota, the pumper got 3,093 to 3,633 messages a day through every policy, against 3,583 and 4,158 with none: \$440 to \$520 a day, \$160,000 to \$190,000 a year if sustained. No destination policy bounds such a pumper. Against the concentrated trust builder, the counter let 1,592 [1,564, 1,621] through in a day, the counter with the tests 392 [382, 408], and the quarantine 121 [82, 182].
 
-\begin{table*}[!t]
-\caption{Messages leaked in a day, and what the counter and the published quarantine cost all users.}
-\label{tab:x5}
+\begin{table}[H]
+\caption{Messages leaked in a day, and what the counter and the published quarantine cost all users.\label{tab:x5}}
+\begin{adjustwidth}{-\extralength}{0cm}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\begin{tabular*}{\fulllength}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
- & \multicolumn{5}{c}{Leaked per day} & \multicolumn{2}{c}{Cost to all users, points} \\
+& \multicolumn{5}{c}{\textbf{Leaked per day}} & \multicolumn{2}{c}{\textbf{Cost to all users, points}} \\
 \cmidrule(lr){2-6}\cmidrule(lr){7-8}
-Attacker & None & Tests & Counter & Both & Quarantine & Counter & Quarantine \\
+\textbf{Attacker} & \textbf{None} & \textbf{Tests} & \textbf{Counter} & \textbf{Both} & \textbf{Quarantine} & \textbf{Counter} & \textbf{Quarantine} \\
 \midrule
 \tablerows{tables/x5.tex}
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{adjustwidth}
+\end{table}
 
-\subsection{Scale and attackers outside the selection set}
+\subsection{Scale and Attackers Outside the Selection Set}
 \label{sec:x7}
 At ten times the deployment, 200 legitimate requests per minute over 2,000 blocks with the same traffic per block (seeds 7000--7004), the policies maintained their order and their size: the counter let 26 messages through to each outcome-reading pumper and 51 to the challenge buyer at 0.05 points, the default tests 95, 21, 451, and 110 at 0.02, and the published quarantine 90 to each at 0.07. A policy keyed on blocks sees the traffic per block, not the size of the deployment.
 
 Table~\ref{tab:x7} lists eight attackers that took part in no selection against seven policies in the matched comparison's setup (seeds 7000--7009). The counter leaked least against all eight, 23 to 80 messages, alone or with the tests. The default tests let both carriers that enter 90\% of their codes through as freely as no policy did (719), and the sequential setting selected at the tuning target held them only to 567. The published quarantine leaked 62 to 88 against the concentrated attackers, three to four times the counter, and 365 against ten blocks, which spread the attack over 100 of its prefixes.
 
-\begin{table*}[!t]
-\caption{Leakage in 20 min by eight attackers that took no part in any selection; the least per row in bold.}
-\label{tab:x7}
+\begin{table}[H]
+\caption{Leakage in 20 min by eight attackers that took no part in any selection; the least per row in bold.\label{tab:x7}}
+\begin{adjustwidth}{-\extralength}{0cm}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\begin{tabular*}{\fulllength}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
-Attacker & None & Tests & $T300$, $c0$ & Counter & Daily counter & Both & Quarantine \\
+\textbf{Attacker} & \textbf{None} & \textbf{Tests} & \textbf{$T300$, $c0$} & \textbf{Counter} & \textbf{Daily counter} & \textbf{Both} & \textbf{Quarantine} \\
 \midrule
 \tablerows{tables/x7.tex}
 \bottomrule
 \end{tabular*}
-\end{table*}
+\end{adjustwidth}
+\end{table}
 
-\subsection{Valid attestation, bounded exemptions, and faulty callbacks}
+\subsection{Valid Attestation, Bounded Exemptions, and Faulty Callbacks}
 \label{sec:x8}
-\paragraph{Valid app attestation} We gave the CAPTCHA farm an iOS session bought with a valid attestation, so that it faced no CAPTCHA and no web checks (seeds 7000--7009, 20 minutes). With source caps lifted, it got through 100\% of its requests, as the CAPTCHA farm did (99.4\%): the behavioral layers separated neither. With caps on, the attested farm met the iOS platform's own cap, which held it to 100 messages in every run, 17\% of its requests, and refused 23.7\% [18.0, 28.2] of first-time users; the CAPTCHA farm on the web caps got 252 through, with 59.2\% refused. Valid attestation did not take the farm past the caps; it moved the rationing onto the users of the platform it claimed.
+\textit{Valid app attestation.} We gave the CAPTCHA farm an iOS session bought with a valid attestation, so that it faced no CAPTCHA and no web checks (seeds 7000--7009, 20 minutes). With source caps lifted, it got through 100\% of its requests, as the CAPTCHA farm did (99.4\%): the behavioral layers separated neither. With caps on, the attested farm met the iOS platform's own cap, which held it to 100 messages in every run, 17\% of its requests, and refused 23.7\% [18.0, 28.2] of first-time users; the CAPTCHA farm on the web caps got 252 through, with 59.2\% refused. Valid attestation did not take the farm past the caps; it moved the rationing onto the users of the platform it claimed.
 
-\paragraph{Bounded exemptions} Against three trust builders, a budget of two exempt requests a minute per source and country cut the exempt sends the concentrated builder received from 14 to 6 and its leakage from 38 to 30, at an attack-free cost of 0.05 points. Against the builders on random numbers, it cut the exempt sends from 234 to 23 and from 1,109 to 87 without changing what leaked, 635 and 1,636: their flood falls on blocks whose quota is never reached.
+\textit{Bounded exemptions.} Against three trust builders, a budget of two exempt requests a minute per source and country cut the exempt sends the concentrated builder received from 14 to 6 and its leakage from 38 to 30, at an attack-free cost of 0.05 points. Against the builders on random numbers, it cut the exempt sends from 234 to 23 and from 1,109 to 87 without changing what leaked, 635 and 1,636: their flood falls on blocks whose quota is never reached.
 
-\paragraph{Faulty callbacks} We applied one fault at a time to the matched comparison's attack runs (seeds 7000--7009; Supplementary Table~S7). With 30\% of vendor callbacks lost, the human-like carrier got 689 messages through the default tests against 481, because a send without a receipt resolves as undelivered and feeds no test. Callbacks late by a mean of 30\,s tripled what the instant verifier got through, from 19 to 61, and receipts and code entries reordered by up to 30\,s let it through as freely as no policy (719), because the speed test then reads entry delays that the reordering has distorted. The counter reads neither receipts nor entries, and it let 24 messages through to each carrier under every fault.
+\textit{Faulty callbacks.} We applied one fault at a time to the matched comparison's attack runs (seeds 7000--7009; Supplementary Table~S7). With 30\% of vendor callbacks lost, the human-like carrier got 689 messages through the default tests against 481, because a send without a receipt resolves as undelivered and feeds no test. Callbacks late by a mean of 30\,s tripled what the instant verifier got through, from 19 to 61, and receipts and code entries reordered by up to 30\,s let it through as freely as no policy (719), because the speed test then reads entry delays that the reordering has distorted. The counter reads neither receipts nor entries, and it let 24 messages through to each carrier under every fault.
 
-\subsection{The generator against published statistics}
+\subsection{The Generator Against Published Statistics}
 \label{sec:x9}
 We cannot validate the generator against real traffic, but we can ask whether its output shows the three signatures that \citet{huh2025ait} reported from real logs. We logged every send under the v1 baseline, which sends nearly every request, and computed the statistics per run on 1,000-number prefixes, as they did (seeds 7000--7002; Supplementary Table~S8). The generator reproduces each signature's direction and overstates its strength: every never-verifying pumper's send fell on a prefix with no verified code, against 92\% in the real logs; every attacker's identity made four requests or fewer, against 73\%; and over a day every concentrated pumper's send fell on a prefix with more than 30 distinct numbers, against 91\%. Its users match the logs when spread over the whole numbering plan, with 24\% of their sends on prefixes with no verified code against 21\%, and are cleaner when concentrated on 200 blocks (0.01\%). This is a face check, not a validation.
 
-% ---------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{What the evidence supports}
+\subsection{What the Evidence Supports}
 \label{sec:recommend}
 Some destination policy is necessary against concentrated pumping: over a day, a carrier that entered 60\% of its codes got 43,909 messages through the testbed without one. Of the label-free policies, the two that count sends bounded concentrated pumpers whatever their carriers did with the codes, while the outcome tests bounded only the carriers that never verify or verify at once. The tests lost to the human-like carrier, to lost, late, or reordered callbacks, and to users who convert less or autofill more than the tests assume, and fitting their parameters to the traffic did not close the gap. Counting has its own price. The counter cost users 0.06 points of completion on the steady traffic its quota was fitted to and 1.03 on a day with sign-up campaigns; on held-out workloads it failed both of its claims about users' service under attack (Table~\ref{tab:claims}); and the users of a block it shared with a pumper still lost 4.8 points against an attack-free day (Table~\ref{tab:attacked}). The quarantine leaked least against concentrated pumpers, but it turned a pumper's attack, a campaign, or anyone's three messages to a prefix into a day without service for that prefix's users.
 
 Some pumpers are stopped by no destination policy. Spread over 30 blocks or paced to the counter's quota, a pumper got 3,093 to 3,633 messages a day through every policy, and trust builders on random numbers got 635 and 1,636 through the counter, budget or not. A block smaller than the ranges a pumper is sold has the same effect. Against these, what remains is the source caps, the hourly budget, and controls this article did not evaluate: spend ceilings per destination range and price class, and the intelligence a messaging vendor holds across its customers.
 
 The results, all from simulation, support the following practice: each item names its evidence and where it failed.
-\begin{enumerate}\setlength{\itemsep}{1pt}
+\begin{enumerate}
 \item Key the destination policy on a block at least as large as the ranges a pumper buys: a 100,000-number key held pumpers on every range size for 0.14 points, where a 10,000-number key leaked ten times as much to pumpers on larger ranges (Section~\ref{sec:x3}).
 \item Use a short-window counter of sends per block with a graded action, a challenge first and another channel second, and set its quota from each block's own traffic by hour of the week, raised ahead of planned campaigns: a quota fitted to average traffic charged a campaign's users a point (Section~\ref{sec:x4}), and without WhatsApp as a second channel a busy block's cost more than doubled (Section~\ref{sec:boundary}).
 \item Run the outcome tests beside the counter for the pumpers it misses: together they held the concentrated trust builder to 392 messages a day where the counter alone let 1,592 through (Section~\ref{sec:x5}). Do not rely on the tests alone, and do not feed them receipts or entry times that can arrive late or out of order (Section~\ref{sec:x8}).
@@ -496,44 +487,70 @@ None of these has been shown to hold on real traffic; the studies can be rerun o
 
 As for the nearest work, we could not run the supervised detector of \citet{huh2025ait}, which requires labels and was not released. The quarantine of \citet{zaliskyi2026ait} we did run, and our results agree with their conclusion that counts alone cannot safely separate inflated traffic from a campaign. What we add is the attack-free cost, the cost to users who share a block with an attacker, and an implementation anyone can rerun; what that work has and we lack is real traffic.
 
-\subsection{Deployment concerns}
+\subsection{Deployment Concerns}
 \label{sec:ops}
-\paragraph{Exemptions} A pumper that enters codes on its own numbers manufactures the verified history that exempts a client from the destination policies. A budget per source removed most of the exempt sends but not the leakage of builders whose flood never meets a quota (Section~\ref{sec:x8}). Three further bounds are cheap to add, and we did not evaluate them: a trust lifetime, after which a number must verify again (in the implementation, the set of trusted numbers never expires); a quota of verified numbers per fingerprint, session, and source in a day; and revalidation, which suspends the exemption for any number whose block is under a verdict or past its quota, so that history earned before an attack cannot be spent during it.
+\textit{Exemptions.} A pumper that enters codes on its own numbers manufactures the verified history that exempts a client from the destination policies. A budget per source removed most of the exempt sends but not the leakage of builders whose flood never meets a quota (Section~\ref{sec:x8}). Three further bounds are cheap to add, and we did not evaluate them: a trust lifetime, after which a number must verify again (in the implementation, the set of trusted numbers never expires); a quota of verified numbers per fingerprint, session, and source in a day; and revalidation, which suspends the exemption for any number whose block is under a verdict or past its quota, so that history earned before an attack cannot be spent during it.
 
-\paragraph{Recovery, idempotency, and atomicity} Step~11 is a sequence, not a transaction: the destination slot, hourly count, and spend are each reserved atomically, and the audit record, code's entry, and enqueue follow. A crash before the code's entry leaves a reserved budget unit without a send, which is conservative; a crash after it leaves an entry that resolves as undelivered and feeds no test. In the feedback loop, each transition of a send records its effects in the same compare-and-set that changes its state, and every effect is applied at most once, and exactly once if the recovery sweep runs within 20 minutes. A production deployment should write the reservations, the audit record, and a send intent in one transaction, hand intents to the vendor from an outbox with the send's identifier as the idempotency key, and release the reservations of intents not dispatched by a deadline. We did not implement this.
+\textit{Recovery, idempotency, and atomicity.} Step~11 is a sequence, not a transaction: the destination slot, hourly count, and spend are each reserved atomically, and the audit record, code's entry, and enqueue follow. A crash before the code's entry leaves a reserved budget unit without a send, which is conservative; a crash after it leaves an entry that resolves as undelivered and feeds no test. In the feedback loop, each transition of a send records its effects in the same compare-and-set that changes its state, and every effect is applied at most once, and exactly once if the recovery sweep runs within 20 minutes. A production deployment should write the reservations, the audit record, and a send intent in one transaction, hand intents to the vendor from an outbox with the send's identifier as the idempotency key, and release the reservations of intents not dispatched by a deadline. We did not implement this.
 
-\paragraph{The timing channel} On a real Redis (four vCPUs, four workers), the pipeline's own work on a send took 13.8\,ms at the median. Under an adversarial mixture, however, 81\% of sends overran the 400\,ms floor, and response-time thresholds separated sends from refusals with 88\% balanced accuracy on that machine. Our simulated attacker already knows every threshold; therefore, this channel changes none of the results; a real attacker learns from it which requests were refused, and through them the thresholds that the uniform response is meant to hide. Raising the floor above the slowest path closes it at a latency cost to every user; answering at once and running the pipeline asynchronously closes it fully. We implemented neither.
+\textit{The timing channel.} On a real Redis (four vCPUs, four workers), the pipeline's own work on a send took 13.8\,ms at the median. Under an adversarial mixture, however, 81\% of sends overran the 400\,ms floor, and response-time thresholds separated sends from refusals with 88\% balanced accuracy on that machine. Our simulated attacker already knows every threshold; therefore, this channel changes none of the results; a real attacker learns from it which requests were refused, and through them the thresholds that the uniform response is meant to hide. Raising the floor above the slowest path closes it at a latency cost to every user; answering at once and running the pipeline asynchronously closes it fully. We implemented neither.
 
-\paragraph{Privacy and data minimization} The implementation keeps more personal data than the policies need: per send, an audit record with the number, address, fingerprint, and request headers for 30 days; reputation counts per key for 25 hours; and a set of trusted numbers with no expiry. The destination policies read only per-block counts and outcomes, and the reputation keys need equality, not values, so a deployment can key them on keyed hashes under a rotated secret, shorten the audit record's retention, and give the trusted set a lifetime. Destination policies challenge or refuse people for what strangers sharing their block did. Under the GDPR~\citep{gdpr2016}, whose Recital~47 names fraud prevention as a legitimate interest, or Saudi Arabia's PDPL, such processing needs a stated lawful basis, a retention schedule, and a route by which a refused user can reach a person.
+\textit{Privacy and data minimization.} The implementation keeps more personal data than the policies need: per send, an audit record with the number, address, fingerprint, and request headers for 30 days; reputation counts per key for 25 hours; and a set of trusted numbers with no expiry. The destination policies read only per-block counts and outcomes, and the reputation keys need equality, not values, so a deployment can key them on keyed hashes under a rotated secret, shorten the audit record's retention, and give the trusted set a lifetime. Destination policies challenge or refuse people for what strangers sharing their block did. Under the GDPR~\citep{gdpr2016}, whose Recital~47 names fraud prevention as a legitimate interest, or Saudi Arabia's PDPL, such processing needs a stated lawful basis, a retention schedule, and a route by which a refused user can reach a person.
 
 \subsection{Limitations}
 \label{sec:limits}
 Everything is simulated, in one country's numbering plan, and the calibration is assumed where no measurement exists; Section~\ref{sec:x9} is a face check of the generator, not a validation of its traffic. The attackers are scripted, so their leakage is what our adaptations obtained, not an upper bound on what an adaptive attacker can obtain. We wrote all three protocols for our own generator: the second knowing which counters had won, the third knowing every earlier result, and the quarantine on our block entered the later studies only after its first result was seen (Table~\ref{tab:status}). The selection rule used an unweighted sum of four scripted pumpers' leakage and a mean service target met on tuning seeds, which guarantees no service level elsewhere, and the counter's quota fits the traffic it was selected on. Some results follow from the generator: a complete premium list, a datacenter attacker that declines challenges, and returning users who always present verified history. Close rankings rest on ten or fewer seeds, and every interval describes the generator's variability, not uncertainty about real traffic. Per-client quotas within a block, spend ceilings, trust lifetimes, other sequential statistics, the quarantine's unique-recipient variant, and supervised detection, for which we have no labels, lie outside the evaluated policies. The implementation is a research prototype: its vendor adapters are untested live, and several instances were exercised by tests and by reordered events, not by a simulated cluster.
 
-% ---------------------------------------------------------------------------
-\section{Conclusion}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusions}
 \label{sec:conclusion}
 We asked what a service that verifies phone numbers by SMS should do at the destination, where a pumper is paid, when it has no labels, and we answered in simulation, with a released defense as the testbed and the answer's assumptions tested. Counting sends per block bounded a concentrated pumper whatever its carrier did with the codes; testing the codes' outcomes did not, whether the tests' parameters were assumed or fitted to the traffic, and it depended on callbacks arriving in time and in order. A counter whose quota fitted the block's traffic leaked little and cost users little on steady traffic, but it failed its claims about users' service under attack on held-out workloads, cost a point of completion on a day with campaigns, and lost its advantage against pumpers that spread or paced themselves. The external baseline, a volume-triggered quarantine, leaked less still and denied service to every user of the prefixes it had closed. No policy protected the users of a block shared by an attacker, and at the source, a residential CAPTCHA farm was only rationed. Every number describes the scripted attackers and simulated users; replaying real traffic through the released studies is the experiment that this work needs the most.
 
-\section*{Funding}
-This work was supported by Prince Sultan University, which also paid the article processing charge (APC) for this manuscript.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\vspace{6pt}
 
-\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-The author used Claude (Anthropic) to help with code review and code evaluation, checked every number against the recorded results and every claim against the code, and takes full responsibility for the content.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\supplementary{The following supporting information can be downloaded at \linksupplementary{s1}: Supplementary Sections~S1 to~S8, with Tables~S1 to~S9, Figures~S1 and~S2, and Algorithms~S1 to~S3.}
 
-\section*{CRediT authorship contribution statement}
-\textbf{Naveed Ahmad:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
+\authorcontributions{Conceptualization, N.A.; methodology, N.A.; software, N.A.; validation, N.A.; formal analysis, N.A.; investigation, N.A.; data curation, N.A.; writing---original draft preparation, N.A.; writing---review and editing, N.A., Z.I.K., Y.J., H.J.H. and S.A.J.; visualization, N.A. All authors have read and agreed to the published version of the manuscript.}
 
-\section*{Declaration of competing interest}
-The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+\funding{This work was supported by Prince Sultan University, which also paid the article processing charge (APC) for this manuscript.}
 
-\section*{Data availability}
-{\raggedright No human or real traffic data was used. The code, the three protocols (\texttt{config/}) and every run's configuration and outcome (\texttt{results/}) are at \url{https://github.com/nahmedpsu/OTP-DDOS}. Release 2.9.0 (tag v2.9.0) produced the results of Section~\ref{sec:results}; release 2.10.0 (tag v2.10.0), which replays recorded runs unchanged, produced those of Section~\ref{sec:review}.\par}
+\institutionalreview{Not applicable.}
 
-\section*{Supplementary material}
-Supplementary Sections~S1 to~S8, with Tables~S1 to~S9, Figs.~S1 and~S2 and Algorithms~S1 to~S3, accompany this article.
+\informedconsent{Not applicable.}
 
-\bibliographystyle{elsarticle-num-names}
+\dataavailability{No human or real traffic data was used. The code, the three protocols (\texttt{config/}) and every run's configuration and outcome (\texttt{results/}) are at \url{https://github.com/nahmedpsu/OTP-DDOS}. Release 2.9.0 (tag v2.9.0) produced the results of Section~\ref{sec:results}; release 2.10.0 (tag v2.10.0), which replays recorded runs unchanged, produced those of Section~\ref{sec:review}.}
+
+\acknowledgments{During the preparation of this study, the authors used Claude (Anthropic) to help with code review and code evaluation. The authors checked every number against the recorded results and every claim against the code, and take full responsibility for the content of this publication.}
+
+\conflictsofinterest{The authors declare no conflicts of interest. The funder had no role in the design of the study; in the collection, analyses, or interpretation of data; in the writing of the manuscript; or in the decision to publish the results.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\abbreviations{Abbreviations}{%
+The following abbreviations are used in this manuscript:\\
+
+\noindent
+\begin{tabular}{@{}ll}
+A2P & Application-to-person\\
+APC & Article processing charge\\
+ASN & Autonomous system number\\
+CAPTCHA & Completely automated public Turing test to tell computers and humans apart\\
+GDPR & General Data Protection Regulation\\
+NAT & Network address translation\\
+OTP & One-time password\\
+PDPL & Personal Data Protection Law\\
+SMS & Short message service
+\end{tabular}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{adjustwidth}{-\extralength}{0cm}
+
+\reftitle{References}
+
 \bibliography{refs}
 
+\PublishersNote{}
+\end{adjustwidth}
 \end{document}

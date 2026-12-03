@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Word version of the manuscript (Elsevier elsarticle layout: numbered references with author names,
-"Table n" above tables and "Fig. n." below figures, sections numbered 1., 1.1., 1.1.1.), built from the
-same sources as the PDF (main.tex, the generated tables, the figures, and the label, citation and
-bibliography data of the last LaTeX run).
+"""Word version of the manuscript (MDPI layout of main.tex: title, authors and affiliations, numbered
+references in order of appearance, "Table n." above tables and "Figure n." below figures, sections numbered
+1., 1.1., 1.1.1., and the MDPI back matter), built from the same sources as the PDF (main.tex, the generated
+tables, the figures, and the label, citation and bibliography data of the last LaTeX run).
 
     latexmk -pdf main.tex          # writes main.aux and main.bbl, which this script reads
     python3 make_docx.py           # writes main.docx
@@ -25,7 +25,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 HERE = pathlib.Path(__file__).resolve().parent
 TEX, AUX, BBL, OUT = HERE / "main.tex", HERE / "main.aux", HERE / "main.bbl", HERE / "main.docx"
-FONT = "Times New Roman"
+FONT = "Palatino Linotype"
 
 
 def braced(s, i):
@@ -51,7 +51,7 @@ def labels_and_cites():
     labels = {}
     for m in re.finditer(r"\\newlabel\{([^}]*)\}\{\{([^}]*)\}", aux):
         labels[m.group(1)] = m.group(2)
-    # natbib entries of elsarticle-num-names: \bibcite{key}{{n}{year}{{short author}}{{full author list}}}
+    # natbib entries written with Definitions/mdpi.bst: \bibcite{key}{{n}{year}{{short author}}{{full author list}}}
     cites = {}
     for m in re.finditer(r"\\bibcite\{([^}]*)\}", aux):
         body, _ = braced(aux, m.end())
@@ -65,12 +65,12 @@ def labels_and_cites():
 
 
 def cite_text(keys, cites, textual=False):
-    """Numbered citations as elsarticle-num-names prints them: [4, 9] in the text, or Huh et al. [4] when the
+    """Numbered citations as the MDPI style prints them: [4,9] in the text, or Huh et al. [4] when the
     authors are part of the sentence."""
     items = sorted((cites[k.strip()] for k in keys.split(",")), key=lambda x: x[0])
     if textual:
         return " and ".join(f"{a} [{n}]" for n, a, _ in items)
-    return "[" + ", ".join(str(n) for n, _, _ in items) + "]"
+    return "[" + ",".join(str(n) for n, _, _ in items) + "]"
 
 
 def table_rows(path):
@@ -88,27 +88,39 @@ def simplify_colspec(spec):
 
 
 def body_latex():
-    s = TEX.read_text()
+    full = TEX.read_text()
     labels, cites = labels_and_cites()
-    s = s[s.index("\\begin{document}") + len("\\begin{document}"):s.index("\\end{document}")]
+    pre = full[:full.index("\\begin{document}")]
+    s = full[full.index("\\begin{document}") + len("\\begin{document}"):full.index("\\end{document}")]
 
-    # elsarticle front matter -> title, author, affiliation, corresponding author, abstract, keywords
-    fm = s[s.index("\\begin{frontmatter}"):s.index("\\end{frontmatter}") + len("\\end{frontmatter}")]
-    title, _ = braced(fm, fm.index("\\title{") + 6)
-    org = re.search(r"organization=\{([^}]*)\}", fm).group(1)
-    city = re.search(r"city=\{([^}]*)\}", fm)
-    post = re.search(r"postcode=\{([^}]*)\}", fm)
-    country = re.search(r"country=\{([^}]*)\}", fm).group(1)
-    place = ", ".join(x for x in ((city.group(1) + (" " + post.group(1) if post else "")) if city else None, country) if x)
-    email = re.search(r"\\ead\{([^}]*)\}", fm).group(1)
-    author = re.search(r"\\author\[[^\]]*\]\{([^\\}]*)", fm).group(1).strip()
-    abstract = fm[fm.index("\\begin{abstract}") + 16:fm.index("\\end{abstract}")].strip()
-    keywords = re.sub(r"\s*\\sep\s*", "; ", fm[fm.index("\\begin{keyword}") + 15:fm.index("\\end{keyword}")].strip())
-    front = (f"TITLEMARK {title}\n\nAUTHORMARK {author}\\textsuperscript{{*}}\n\n"
-             f"AFFILMARK {org}, {place}\n\nCORRMARK \\textsuperscript{{*}}Corresponding author. E-mail: {email}\n\n"
-             f"ABSTRACTMARK \\textbf{{Abstract}} {abstract}\n\nKEYWORDSMARK \\textit{{Keywords:}} {keywords}\n\n")
-    s = s.replace(fm, front)
-    # section numbers as elsarticle prints them: 1. Section, 1.1. Subsection, 1.1.1. Sub-subsection
+    # MDPI front matter (set in the preamble) -> title, authors, affiliations, correspondence, abstract, keywords
+    def macro(name, text=pre):
+        i = text.index("\\" + name + "{")
+        return braced(text, i + len(name) + 1)[0].strip()
+    title, authors = macro("Title"), re.sub(r"\s+\\textsuperscript", r"\\textsuperscript", macro("Author"))
+    affils = [re.sub(r"\\quad\s*", " ", a.strip()) for a in macro("address").lstrip("%").split("\\\\") if a.strip()]
+    front = (f"TITLEMARK {title}\n\nAUTHORMARK {authors}\n\n" + "".join(f"AFFILMARK {a}\n\n" for a in affils)
+             + f"CORRMARK * {macro('corres')}\n\n"
+             f"ABSTRACTMARK \\textbf{{Abstract:}} {macro('abstract')}\n\nKEYWORDSMARK \\textbf{{Keywords:}} {macro('keyword')}\n\n")
+    s = front + s
+
+    # MDPI back matter: each statement is a paragraph that opens with its bold name
+    for name, head in (("supplementary", "Supplementary Materials"), ("authorcontributions", "Author Contributions"),
+                       ("funding", "Funding"), ("institutionalreview", "Institutional Review Board Statement"),
+                       ("informedconsent", "Informed Consent Statement"), ("dataavailability", "Data Availability Statement"),
+                       ("acknowledgments", "Acknowledgments"), ("conflictsofinterest", "Conflicts of Interest")):
+        i = s.index("\\" + name + "{")
+        text, end = braced(s, i + len(name) + 1)
+        s = s[:i] + f"\\textbf{{{head}:}} {text.strip()}\n" + s[end:]
+    s = s.replace("\\linksupplementary{s1}", "\\url{https://www.mdpi.com/article/10.3390/fi1010000/s1}")
+    i = s.index("\\abbreviations{")
+    head, j = braced(s, i + len("\\abbreviations"))
+    text, end = braced(s, j)
+    text = text.lstrip("%").replace("\\\\\n\n\\noindent", "\n\n").replace("@{}ll", "ll")
+    s = s[:i] + f"\\section*{{{head}}}\n\n{text.strip()}\n" + s[end:]
+    s = re.sub(r"\\begin\{adjustwidth\}\{[^}]*\}\{[^}]*\}", "", s).replace("\\end{adjustwidth}", "")
+    s = s.replace("\\reftitle{References}", "").replace("\\PublishersNote{}", "")
+    # section numbers as the class prints them: 1. Section, 1.1. Subsection, 1.1.1. Sub-subsection
     counters = [0, 0, 0]
     def number_heading(m):
         level, name = m.group(1), m.group(2)
@@ -125,7 +137,7 @@ def body_latex():
     # generated tables, figures, layout-only commands
     s = re.sub(r"\\tablerows\{([^}]*)\}", lambda m: table_rows(m.group(1)), s)
     # tabular* filled to the column or text width -> a plain tabular (Word tables are fitted below)
-    s = re.sub(r"\\begin\{tabular\*\}\{\\(?:textwidth|columnwidth)\}\{@\{\\extracolsep\{\\fill\}\}", lambda m: "\\begin{tabular}{", s)
+    s = re.sub(r"\\begin\{tabular\*\}\{\\(?:textwidth|columnwidth|fulllength)\}\{@\{\\extracolsep\{\\fill\}\}", lambda m: "\\begin{tabular}{", s)
     s = s.replace("\\end{tabular*}", "\\end{tabular}")
     s = re.sub(r"\\begin\{tabular\}\{(.*?)\}\n", lambda m: "\\begin{tabular}{" + simplify_colspec(m.group(1)) + "}\n", s)
     s = re.sub(r"\\includegraphics\[[^\]]*\]\{([^}]*)\}", lambda m: "\\includegraphics[width=16cm]{figures/" + m.group(1).removesuffix(".png") + ".png}", s)
@@ -145,8 +157,8 @@ def body_latex():
         num = labels.get(lab.group(1), "?") if lab else "?"
         i = inner.index("\\caption{")
         cap, end = braced(inner, i + 8)
-        # Elsevier captions: "Table 1" on its own line above the table; "Fig. 1." run in below the figure
-        head = f"\\textbf{{Table {num}}} TBLBRK " if env == "table" else f"\\textbf{{Fig. {num}.}} "
+        # MDPI captions: "Table 1." run in above the table; "Figure 1." run in below the figure
+        head = f"\\textbf{{Table {num}.}} " if env == "table" else f"\\textbf{{Figure {num}.}} "
         inner = inner[:i] + "\\caption{" + head + cap + "}" + inner[end:]
         return f"\\begin{{{env}}}{inner}\\end{{{env}}}"
     s = re.sub(r"\\begin\{(table|figure)\}(.*?)\\end\{\1\}", number_caption, s, flags=re.S)
@@ -215,10 +227,13 @@ def body_latex():
         text = re.sub(r"\\BIBdoi\{([^}]*)\}", r"\1", text)
         text = re.sub(r"\\hskip [^\\]*\\relax", " ", text)
         text = text.replace("\\emph{", "\\textit{")
+        text = re.sub(r"\{\\em ([^{}]*)\}", r"\\textit{\1}", text)       # mdpi.bst: {\em Journal} {\bf year}, {\em volume}
+        text = re.sub(r"\{\\bf ([^{}]*)\}", r"\\textbf{\1}", text)
+        text = re.sub(r"\{(\\url\{[^{}]*\})\}", r"\1", text)
         text = text.replace("\\URLprefix", "URL: ").replace("\\ArXivprefix", "arXiv:")
         text = re.sub(r"\s+", " ", text).strip()
-        refs.append(f"REFMARK [{len(refs) + 1}] {text}")
-    s = re.sub(r"\\bibliographystyle\{[^}]*\}\s*\\bibliography\{[^}]*\}",
+        refs.append(f"REFMARK {len(refs) + 1}. {text}")
+    s = re.sub(r"\\bibliography\{[^}]*\}",
                lambda m: "\\section*{References}\n\n" + "\n\n".join(refs) + "\n", s)
     s = re.sub(r"\\vspace\{[^}]*\}", "", s)
     s = re.sub(r"\\begin\{IEEEbiography(?:nophoto)?\}(?:\[[^\]]*\])?\{([^}]*)\}(.*?)\\end\{IEEEbiography(?:nophoto)?\}",

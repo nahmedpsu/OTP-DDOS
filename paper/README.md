@@ -1,23 +1,33 @@
 # Manuscript
 
-`main.tex` is the manuscript for an Elsevier journal, on `elsarticle.cls` (5p two-column layout, numbered references
-with author names from `elsarticle-num-names.bst`), revised after the IEEE OJ-COMS decision and then shortened to
-14 pages (about 9,300 words, 10 tables, 4 figures). `supplement.tex` is its supplementary material (10 pages,
-Sections S1-S8, Tables S1-S9, Figs. S1-S2, Algorithms S1-S3): the baseline and its gaps, the pipeline as
-implemented, the counter's warm-start bound, the simulator and the 25 attacker profiles, the source-side results,
-further destination results, the tables of the assumption studies, and the exploratory block-quarantine runs. The
-article points to it by those numbers, written out by hand, so renumbering the supplement means updating the
-article's pointers. Tables are filled by `scripts/paper_tables.py` from `results/`; Table 8 of the article
-(`tables/review_summary.tex`) is generated too, so none of its numbers is typed. `highlights.txt` holds the
-highlights. Not reported in the shortened article or its supplement, but still in `results/`: the two token-bucket
-policies and the break-even revenue shares. The IEEE OJ-COMS version is in the history (commit 2988f8d) and the full
-24-page Elsevier version at commit de6a700; the IEEE template files (`IEEEoj.cls`, `ojcoms.png`, `IEEEtran-doi.bst`)
-are kept here. `refs.bib` holds the references, each checked against its publisher's record or the publication's own
-page. `make` builds `main.pdf` and `supplement.pdf`; `make word` builds `main.docx` (`make_docx.py`, from the last
-LaTeX run). Earlier response letters are kept as `rebuttal*.js` / `.docx`.
+`main.tex` is the manuscript in the MDPI template (`Definitions/mdpi.cls`, journal option `futureinternet`; the
+template files of `MDPI_template_ACS` are in `Definitions/`): one column, 22 pages in submission layout, 10 tables,
+4 figures, references in the MDPI style (`Definitions/mdpi.bst`, numbered in order of appearance). Its text is that of
+the 14-page two-column version with the author's language corrections; the conversion changed the front and back
+matter (five authors; Author Contributions, Funding, Institutional Review Board and Informed Consent statements, Data
+Availability, Acknowledgments with the AI-use statement, Conflicts of Interest, Abbreviations), the headings (title
+case), the names "Figure" and "Equation", and added two references from *Future Internet*. `supplement.tex` is its
+supplementary material (10 pages, two columns on `elsarticle.cls`, the article's reference style; Sections S1-S8,
+Tables S1-S9, Figures S1-S2, Algorithms S1-S3): the baseline and its gaps, the pipeline as implemented, the counter's
+warm-start bound, the simulator and the 25 attacker profiles, the source-side results, further destination results,
+the tables of the assumption studies, and the exploratory block-quarantine runs. The article points to it by those
+numbers, written out by hand, so renumbering the supplement means updating the article's pointers, and the supplement
+points to the article's sections, tables, figures and equations in the same way. Tables are filled by
+`scripts/paper_tables.py` from `results/`; Table 8 of the article (`tables/review_summary.tex`) is generated too, so
+none of its numbers is typed. Not reported in the article or its supplement, but still in `results/`: the two
+token-bucket policies and the break-even revenue shares. Earlier formats are in the history: the IEEE OJ-COMS version
+(commit 2988f8d), the full 24-page Elsevier version (de6a700) and the 14-page Elsevier version with the language
+corrections (4712b01); the IEEE and Elsevier template files (`IEEEoj.cls`, `ojcoms.png`, `IEEEtran-doi.bst`,
+`elsarticle.cls`, `elsarticle-num-names.bst`) are kept here, and `highlights.txt` holds the highlights written for the
+Elsevier submission. `refs.bib` holds the references, each checked against its publisher's record or the publication's
+own page; web pages are `www` entries with `url` and `urldate`, the form the MDPI style prints. `make` builds
+`main.pdf` and `supplement.pdf`; the MDPI class needs `soul`, `bbm`, `verse` and, for its EPS logo, `epstopdf` with
+Ghostscript (`Definitions/logo-mdpi-eps-converted-to.pdf` is kept so that a build without them still finds the logo).
+`make word` builds `main.docx` (`make_docx.py`, from the last LaTeX run). Earlier response letters are kept as
+`rebuttal*.js` / `.docx`.
 
-Figures in the shortened article: Fig. 1 `fig8_defense_path.png`, Fig. 2 `fig10_steps.png`, Fig. 3 `fig7a_service`,
-Fig. 4 `fig7c_security60`. In the supplement: Fig. S1 `fig12_architecture.png`, Fig. S2 `fig7b_security20`,
+Figures in the article: Figure 1 `fig8_defense_path.png`, Figure 2 `fig10_steps.png`, Figure 3 `fig7a_service`,
+Figure 4 `fig7c_security60`. In the supplement: Figure S1 `fig12_architecture.png`, Figure S2 `fig7b_security20`,
 Algorithms S1-S3 `alg1_v1_body.tex`, `alg2_v2_body.tex`, `alg3_sim_body.tex`. The threat-model and method-overview
 drawings (`fig9_threat_model.png`, `fig11_method.png`) are no longer used. The table below keeps the numbering of
 revision 8.
