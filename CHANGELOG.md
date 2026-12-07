@@ -51,6 +51,9 @@ off by default and dropped from the spec key at its default, so every earlier sp
   its layout and takes the five authors, the article's reference style and its "Figure"/"Equation" wording; it now
   names the weights' file instead of citing the software release, so each of its references is in the article's list.
   `make_docx.py` builds the Word version from the MDPI source.
+- **Abstract at 200 words (paper only).** The abstract goes from 250 words to the 200 that MDPI asks for and no longer
+  ends with "All results are simulated"; it still names the traffic as simulated, as the title does. Dropped from it:
+  the shares of cells in which the two service claims held, and the comparison's charge for cost to users sharing a block.
 - **Language corrections (paper only).** The author's corrections to the Word version of the 14-page article are
   applied to `paper/main.tex` (110 places: serial commas, tense, word choice), and to the sentences that
   `paper/supplement.tex` shares with it. Corrections that would have changed a meaning, a formula or a standard
