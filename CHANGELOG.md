@@ -44,8 +44,8 @@ off by default and dropped from the spec key at its default, so every earlier sp
 - **Manuscript in the MDPI template; five authors (paper only, no result changes).** `paper/main.tex` moves from
   `elsarticle` to the MDPI class (`paper/Definitions/`, journal option `futureinternet`): one column, the MDPI front
   and back matter, headings in title case, "Figure" and "Equation", references in the MDPI style in order of
-  appearance. Authors: Naveed Ahmad (corresponding), Zafar Iqbal Khan, Yasir Javed, Hassan Jalil Hadi and Syed Asim
-  Jalal. The body text is the corrected 14-page version's, apart from two sentences that cite two articles from
+  appearance. Authors: Naveed Ahmad, Zafar Iqbal Khan, Yasir Javed, Hassan Jalil Hadi (corresponding)
+  and Syed Asim Jalal. The body text is the corrected 14-page version's, apart from two sentences that cite two articles from
   *Future Internet* (Balouchi et al. 2026 on Wangiri fraud in unlabeled call records; Ali et al. 2020 on attacks on
   two-factor authentication), both read from the publisher's pages and checked against Crossref. The supplement keeps
   its layout and takes the five authors, the article's reference style and its "Figure"/"Equation" wording; it now
