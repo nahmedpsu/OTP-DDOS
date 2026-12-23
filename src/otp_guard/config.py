@@ -114,6 +114,8 @@ class Config:
                                             # the deployment's own measured distribution: with OS autofill (iOS AutoFill,
                                             # Android SMS Retriever, WebOTP) a fifth or more of real users are this fast.
     sprt_attack_fast: float = 0.9           # P(verify within fast_verify_seconds | machine)
+    sprt_fast_seconds: float = None         # the speed test's own threshold (2.11.0); None: fast_verify_seconds, which the
+                                            # risk score's fast-verification signal also uses
     sprt_min_events: int = 3
     block_test: str = "cusum"               # 'cusum': the statistic is floored at -block_credit_thresholds x log(threshold), so a
                                             # block can bank only a bounded amount of goodwill; 'sprt': plain cumulative (unbounded)
@@ -141,6 +143,12 @@ class Config:
                                             # reputation keys that destination_block_digits sets are not changed by it)
     block_quarantine_s: int = 86400
     block_quarantine_digits: int = 9
+    # Parts of the published method that 2.10.0 left out (2.11.0; the defaults are the 2.10.0 rule):
+    block_quarantine_window: str = "fixed"  # 'fixed': consecutive windows; 'rolling': a window that advances in one-minute steps
+    block_quarantine_metric: str = "sends"  # 'sends': messages; 'recipients': distinct numbers in the window
+    block_quarantine_night: tuple = None    # (limit, first hour, last hour): a second limit for the hours [first, last) of the
+                                            # local day (wrapping past midnight when first > last)
+    block_quarantine_tz_s: int = 0          # local time = clock + this many seconds
     budget_hard_ceiling: bool = True        # no SMS at all beyond the hourly budget; reserved atomically before sending
     sms_text_template: str = "Your verification code is {code}"
     # Delivery receipts. With receipts on, a send counts as failed for reputation only after the

@@ -1,0 +1,68 @@
+{
+ "name": "Revision studies (release 2.11.0)",
+ "written": "2026-12-23, after the first review at Future Internet and with every earlier result known; committed before any of the runs below. A smoke run with one seed and shortened runs tests the scripts end to end; its outputs are discarded.",
+ "purpose": "Answer Reviewer 1: compare the policy families after an equivalent calibration, check the parts of the external baseline that release 2.10.0 simplified, repeat the principal comparison on 50 independent seeds with a convergence analysis, and describe how harm is distributed over destination blocks and groups of users.",
+ "status_of_the_evidence": "Not blind: the protocol was designed knowing the earlier results. What it fixes in advance is the calibration procedure (the same for every family), the seeds, the rule and what is reported. The evaluation seeds were never used before. There are no claims with pass criteria.",
+ "seeds": {
+  "tuning": [9000, 9009],
+  "evaluation": [9100, 9149],
+  "harm": [9200, 9224],
+  "day_long": [9300, 9304],
+  "variants": [9400, 9409],
+  "note": "Inclusive ranges, never used before this protocol. The unseen-attacker rows reuse seeds 7000-7009 so that they pair with the recorded rows of protocol 3."
+ },
+ "calibration": {
+  "question": "Reviewer 1, comment 1: is the counter's advantage a product of its having been fitted to the traffic while the tests kept assumed parameters?",
+  "families": {
+   "tests": "threshold T (30 to 10,000), credit c (0 to 2), p_l (0.55 to 0.95), p_a (0.02 to 0.40), the speed threshold (2 to 60 s; q_l is then measured on the simulated users, as the counter's quota is fitted to them), q_a (between q_l and 0.995), and how long a verdict holds (1, 6 or 24 h)",
+   "counter": "window (5 min to a day), quota (half to 16 times the mean legitimate sends of a block in the window), and action (graded or refusing)",
+   "quarantine": "window (5 to 60 min), threshold (1 to 24 sends per 5 min, scaled with the square root of the window), prefix (1,000 or 10,000 numbers) and duration (1, 6 or 24 h)"
+  },
+  "settings_per_family": 24,
+  "design": "a Latin hypercube of 22 points per family (seeded) plus the family's two frozen settings",
+  "design_seed": 20261223,
+  "screening_seeds": {"attack": 3, "benign": 1},
+  "refinement_parents": 3,
+  "refinement_children": 3,
+  "refinement_step": 0.12,
+  "confirmation_finalists": {"main": 3, "strict": 2},
+  "confirmation_seeds": {"attack": 7, "benign": 3},
+  "service_levels_points": {"main": 0.5, "strict": 0.1},
+  "runs": "benign: 24 hours of legitimate traffic, 200 blocks, 65 % conversion; attack: the matched comparison's 20-minute runs against its four pumpers. Every family gets the same seeds, traffic, attackers, number of settings, refinement and finalists.",
+  "rule": "among settings whose benign cost (completions lost against no policy, paired per user, in points) is at most the level, the least leakage summed over the four pumpers; ties to the lower cost. Screening, then refinement around the three best at the main level, then seven further attack seeds and three further benign seeds for the finalists; the selection uses all tuning seeds of the finalists.",
+  "leave_one_attacker_out": "from the tuning runs: the rule applied without one pumper, and what the setting so chosen leaks to the pumper left out"
+ },
+ "principal": {
+  "question": "Reviewer 1, comments 1 and 3",
+  "attack_seeds": 50,
+  "benign_seeds": 10,
+  "policies": "the six frozen settings (default and T300 c0 tests, the short-window and the daily counter, the quarantine on 1,000 and on 10,000 numbers) and the settings calibrated at the main level; the settings of the strict level are reported from their tuning seeds",
+  "convergence": "half-width of the 95 % interval against the number of seeds; the probability, over random subsets of n of the 50 seeds, that the ranking of the policies' summed leakage equals the ranking on all 50; and the same probability for the tuning rule over subsets of the finalists' tuning seeds"
+ },
+ "unseen_attackers": "the eight attackers of protocol 3's X7 against the calibrated settings, seeds 7000-7009",
+ "quarantine_variants": {
+  "question": "Reviewer 1, comment 2: do the simplifications of the external baseline decide its results?",
+  "variants": {
+   "as run (fixed window, one threshold, sends)": {},
+   "rolling window": {"block_quarantine_window": "rolling"},
+   "distinct recipients": {"block_quarantine_metric": "recipients"},
+   "day and night thresholds": {"night_ratio": [0.5, 22, 7]},
+   "rolling window, day and night thresholds": {"block_quarantine_window": "rolling", "night_ratio": [0.5, 22, 7]}
+  },
+  "thresholds": [2, 3, 4],
+  "prefix": "1,000 numbers, as published",
+  "tuning": "per variant, the least summed leakage among thresholds whose benign cost on a day with a day-night cycle is at most the main level (tuning seeds: 2 attack, 1 benign)",
+  "evaluation": "the chosen threshold of each variant: 10 attack seeds against the four pumpers and against a pumper that sends to the same 20 numbers in each block; 3 seeds of a flat day, a day-night day and a day with two campaigns",
+  "note": "The night threshold is half the day's, as in the worked example of the paper (10 and 5 messages per five minutes)."
+ },
+ "harm": {
+  "question": "Reviewer 1, comment 4: averages may hide severe loss in some blocks or groups",
+  "hour_seeds": 25,
+  "day_seeds": 5,
+  "policies": "none, the default tests, T300 c0, the counter, the counter with the tests, and the quarantine on 1,000 and 10,000 numbers",
+  "runs": "a pumper on three blocks that users share for 60 minutes, for the four pumpers, with the attack-free hour of the same seed; a one-hour attack by the human-like pumper at the start of a 24-hour day; an attack-free day; an attack-free day with two campaigns",
+  "measures": "completions lost against no policy and against the attack-free run of the same seed, by block (share of blocks and of users losing 10, 25 and 50 points or more; the worst block) and by group (attacked or other block x first-time or returning x with or without WhatsApp)"
+ },
+ "day_long": "the human-like pumper for 24 hours on five further seeds, pooled with the five of protocol 3 (same specification)",
+ "analysis": "Means with 95 % percentile-bootstrap intervals over seeds, paired per seed for differences. Intervals describe variation under the generator, not uncertainty about real traffic. Every setting tried is reported."
+}

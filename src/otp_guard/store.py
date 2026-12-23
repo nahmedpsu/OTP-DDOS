@@ -101,14 +101,19 @@ return 1
 """
 
 
+_ATOMS = frozenset((str, int, float, bool, type(None)))     # immutable: shared, never copied
+
+
 def _copy(v):
     """Copy of a stored value. Values are JSON-like (dict, list, tuple, set, str, number, bool, None);
     a specialised walk is several times faster than copy.deepcopy, which dominated simulation time."""
     t = type(v)
+    if t in _ATOMS:
+        return v
     if t is dict:
-        return {k: _copy(x) for k, x in v.items()}
+        return {k: (x if type(x) in _ATOMS else _copy(x)) for k, x in v.items()}
     if t is list:
-        return [_copy(x) for x in v]
+        return [x if type(x) in _ATOMS else _copy(x) for x in v]
     if t is set:
         return set(v)
     if t is tuple:
@@ -274,7 +279,20 @@ class MemoryStore:
             return sorted(k for k in list(self._d) if k.startswith(prefix) and self._live(k) is not None)
 
     def hgetall_many(self, keys):
-        return [self.hgetall(k) for k in keys]
+        """hgetall of every key under one lock and one clock reading (2.11.0; one call per key before)."""
+        out, d = [], self._d
+        with self.lock:
+            now = self.clock.now()
+            for k in keys:
+                v = d.get(k)
+                if v is None:
+                    out.append({})
+                elif v[1] is not None and v[1] < now:
+                    del d[k]
+                    out.append({})
+                else:
+                    out.append(dict(v[0]))
+        return out
 
     # ---- sorted sets ----
     def _zset_emptied(self, key, v):
@@ -313,7 +331,7 @@ class MemoryStore:
             v = self._live(key)
             if v is None:
                 return []
-            return [m for m, s in sorted(v[0].items(), key=lambda kv: (kv[1], kv[0])) if lo <= s <= hi]
+            return [m for _, m in sorted((s, m) for m, s in v[0].items() if lo <= s <= hi)]
 
     def zrem(self, key, member):
         with self.lock:
@@ -347,7 +365,12 @@ class MemoryStore:
 
     def zcount_many(self, keys, lo, hi):
         """Members with lo <= score <= hi, for several keys; one round trip on Redis."""
-        return [len(self.zrangebyscore(k, lo, hi)) for k in keys]
+        out = []
+        with self.lock:
+            for k in keys:
+                v = self._live(k)
+                out.append(0 if v is None else sum(1 for sc in v[0].values() if lo <= sc <= hi))
+        return out
 
     # ---- sets ----
     def sadd(self, key, member):

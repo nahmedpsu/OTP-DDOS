@@ -78,8 +78,10 @@ class FakeIpIntel:
         self.default = default or IpInfo()
         self.by_ip = {}
         self.by_network = []   # (ip_network, IpInfo)
+        self._seen = {}        # address -> answer from by_network; emptied when a network is registered
 
     def register(self, ip_or_cidr, info):
+        self._seen.clear()
         if "/" in ip_or_cidr:
             self.by_network.append((ipaddress.ip_network(ip_or_cidr, strict=False), info))
         else:
@@ -88,12 +90,17 @@ class FakeIpIntel:
     def lookup(self, ip):
         if ip in self.by_ip:
             return self.by_ip[ip]
+        if ip in self._seen:
+            return self._seen[ip]
         addr = ipaddress.ip_address(ip)
         best = None
         for net, info in self.by_network:
             if addr in net and (best is None or net.prefixlen > best[0].prefixlen):
                 best = (net, info)
-        return best[1] if best else self.default
+        found = best[1] if best else self.default
+        if len(self._seen) < 65536:
+            self._seen[ip] = found
+        return found
 
 
 @dataclass

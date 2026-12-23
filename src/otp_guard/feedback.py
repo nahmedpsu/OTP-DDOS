@@ -380,10 +380,11 @@ class FeedbackLoop:
         clock_from = e.get("delivered_at") if (cfg.delivery_receipts and e.get("delivered_at") is not None) \
             else float(e.get("sent_at", rec.get("sent_at", 0)))
         fast = (now - clock_from) < cfg.fast_verify_seconds
+        block_fast = fast if cfg.sprt_fast_seconds is None else (now - clock_from) < cfg.sprt_fast_seconds
         ops = [("verified", 1)] + ([(earlier, -1)] if earlier else []) + ([("fast_verified", 1)] if fast else [])
         fx = ([["outage", "kg_verified"]] if rec.get("known_good") else []) + [["rep", self._rep_ops(rec, *ops)]]
         undo = earlier == "failed" or bool(e.get("receipt_block_fail"))
-        fx += [["block", k, True, fast, undo, e.get("block_fail_tseq") if undo else None]
+        fx += [["block", k, True, block_fast, undo, e.get("block_fail_tseq") if undo else None]
                for k in rec["reputation_keys"] if k.startswith("block:")]
         fx.append(["trusted", "num:" + rec["phone_number"]])
         return fx

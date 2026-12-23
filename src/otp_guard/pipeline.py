@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import hmac
+import functools
 import ipaddress
 import json
 import time
@@ -134,6 +135,7 @@ class NumberTracker:
         return len(self.store.zrangebyscore(f"numpfx:{prefix9}", self.clock.now() - window, float("inf")))
 
 
+@functools.lru_cache(maxsize=65536)               # a pure function of the address string
 def subnet_of(ip):
     addr = ipaddress.ip_address(ip)
     return str(ipaddress.ip_network(f"{ip}/{24 if addr.version == 4 else 48}", strict=False))
@@ -661,6 +663,43 @@ class Pipeline:
         _, window = self.cfg.block_count_limit
         self.store.update(key, fn, int(window) + 3600)
 
+    def quarantine_limit(self):
+        """The quarantine's threshold now: the day's, or the night's inside the hours block_quarantine_night names."""
+        limit, _ = self.cfg.block_count_limit
+        night = self.cfg.block_quarantine_night
+        if night:
+            hour = int((self.clock.now() + self.cfg.block_quarantine_tz_s) // 3600) % 24
+            n_limit, first, last = night
+            inside = first <= hour < last if first <= last else (hour >= first or hour < last)
+            if inside:
+                return n_limit
+        return limit
+
+    def _quarantine_count(self, mobile):
+        """Atomic count for the published method's variants (2.11.0): one document per prefix with the window's minutes
+        (sends or, for 'recipients', the numbers seen). False if this send would exceed the threshold in force."""
+        _, window = self.cfg.block_count_limit
+        now, limit = self.clock.now(), self.quarantine_limit()
+        minute = int(now // 60)
+        first = (int(now // window) * window) // 60 if self.cfg.block_quarantine_window == "fixed" else minute - window // 60 + 1
+        recipients = self.cfg.block_quarantine_metric == "recipients"
+        out = {}
+
+        def fn(doc):
+            kept = {m: v for m, v in (doc or {}).items() if int(m) >= first}
+            if recipients:
+                seen = {x for v in kept.values() for x in v}
+                out["ok"] = mobile in seen or len(seen) < limit
+                if out["ok"] and mobile not in seen:
+                    kept[str(minute)] = list(kept.get(str(minute), [])) + [mobile]
+            else:
+                out["ok"] = sum(kept.values()) < limit
+                if out["ok"]:
+                    kept[str(minute)] = kept.get(str(minute), 0) + 1
+            return kept
+        self.store.update(f"otp:qdoc:{mobile[:self.cfg.block_quarantine_digits]}", fn, int(window) + 60)
+        return out["ok"]
+
     def reserve_block_count(self, req):
         """Atomic reservation of one send against the destination counter (Step 11). Returns 'ok', or
         the stage the request belongs to if it may not send: 'refused' (refusing action, at the
@@ -675,6 +714,11 @@ class Pipeline:
             # the external baseline: a fixed-window count per prefix; the send that would cross the threshold is
             # refused and starts the prefix's quarantine (every request refused, verified history included)
             qkey = self.QUARANTINE + req.mobile[:self.cfg.block_quarantine_digits]
+            if self.cfg.block_quarantine_window != "fixed" or self.cfg.block_quarantine_metric != "sends" or self.cfg.block_quarantine_night:
+                if self.store.exists(qkey) or not self._quarantine_count(req.mobile):
+                    self.store.setnx(qkey, self.clock.now(), int(self.cfg.block_quarantine_s))
+                    return "refused"
+                return "ok"                              # the variants' count is not returned if the send then fails
             if self.store.exists(qkey) or not self.store.try_reserve(key, 1, limit, window):
                 self.store.setnx(qkey, self.clock.now(), int(self.cfg.block_quarantine_s))
                 return "refused"

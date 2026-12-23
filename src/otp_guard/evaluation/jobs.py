@@ -13,9 +13,10 @@ from .provenance import code_hash
 from .sim import run_sim
 
 
-# Fields added in 2.10.0, dropped from the key while at their defaults so that every earlier run keeps its spec hash.
-NEW_SIM_FIELDS = {"receipt_loss": 0.0, "receipt_lag_mean_s": 0.0, "event_jitter_s": 0.0, "dump_requests": False}
-NEW_ATTACKER_FIELDS = {"attested": False}
+# Fields added in 2.10.0 and 2.11.0, dropped from the key while at their defaults so that every earlier run keeps its spec hash.
+NEW_SIM_FIELDS = {"receipt_loss": 0.0, "receipt_lag_mean_s": 0.0, "event_jitter_s": 0.0, "dump_requests": False,
+                  "record_groups": False}                              # 2.11.0
+NEW_ATTACKER_FIELDS = {"attested": False, "numbers_per_block": None}
 
 
 def spec_key(spec):

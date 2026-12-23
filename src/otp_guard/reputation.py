@@ -36,15 +36,16 @@ class ReputationStore:
 
     @staticmethod
     def _sum(buckets):
-        total = Rep()
+        sent = verified = failed = fast = undelivered = 0
         for b in buckets:
             if b:
-                total.sent += b.get("sent", 0)
-                total.verified += b.get("verified", 0)
-                total.failed += b.get("failed", 0)
-                total.fast_verified += b.get("fast_verified", 0)
-                total.undelivered += b.get("undelivered", 0)
-        return total
+                get = b.get
+                sent += get("sent", 0)
+                verified += get("verified", 0)
+                failed += get("failed", 0)
+                fast += get("fast_verified", 0)
+                undelivered += get("undelivered", 0)
+        return Rep(sent, verified, failed, fast, undelivered)
 
     def get_many(self, keys):
         """All 24 buckets of every key in one store round trip."""
@@ -59,9 +60,10 @@ class ReputationStore:
         out = {}
         for i, k in enumerate(keys):
             mine = buckets[i * 24:(i + 1) * 24]
-            recent = mine[24 - recent_hours:]
-            base = mine[:24 - recent_hours]
-            out[k] = (self._sum(mine), self._sum(recent), self._sum(base))
+            r, b = self._sum(mine[24 - recent_hours:]), self._sum(mine[:24 - recent_hours])
+            total = Rep(r.sent + b.sent, r.verified + b.verified, r.failed + b.failed, r.fast_verified + b.fast_verified,
+                        r.undelivered + b.undelivered)
+            out[k] = (total, r, b)
         return out
 
     def conversion_ratio(self, key, min_sample):

@@ -1,7 +1,10 @@
 import math
 
-import numpy as np
-from scipy import stats as sps
+try:
+    import numpy as np
+    from scipy import stats as sps
+except ImportError:          # the simulator itself needs neither, so runs can be made on an interpreter without them (PyPy)
+    np = sps = None
 
 
 def mean_ci(values, confidence=0.95):

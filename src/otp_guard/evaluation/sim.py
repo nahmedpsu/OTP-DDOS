@@ -105,6 +105,7 @@ class AttackerSpec:
                                        # if any, else the legitimate block set); needs 8-digit ranges
     quota: tuple = None                # (sends, window_s): a quota-aware pumper that knows the destination counter and
                                        # sends at most this many per block per window, moving to another of its blocks
+    numbers_per_block: int = None      # concentrated: reuse this many numbers in each block instead of fresh ones (2.11.0)
     attested: bool = False             # a device farm with genuine (or rooted, undetected) app attestation: an iOS app
                                        # session bought with a valid attestation, no CAPTCHA gate, no web checks (2.10.0)
 
@@ -195,6 +196,9 @@ class SimSpec:
     event_jitter_s: float = 0.0         # receipts and code entries are processed after a uniform [0, jitter] delay, so
                                         # the feedback loop may apply a send's events out of order, as concurrent
                                         # instances can
+    record_groups: bool = False         # with record_requests: also each user's block and WhatsApp reachability, whether the
+                                        # user was challenged and whether a message was delivered (2.11.0: the distribution
+                                        # of harm over blocks and groups of users)
     dump_requests: bool = False         # keep one row per SMS send (time, attacker?, number, fingerprint, address,
                                         # verified?) for the face-validation statistics
 
@@ -254,7 +258,8 @@ class Simulation:
         h.cfg.weights = dict(h.cfg.weights, **spec.weight_overrides)
         h.cfg.asn_limit_default = 10 ** 9
         if spec.recalibrate_speed and "sprt_legit_fast" not in spec.cfg_overrides:
-            h.cfg.sprt_legit_fast = max(0.005, legit_fast_share(h.cfg.fast_verify_seconds, spec.legit.autofill_fraction, n=20_000))
+            threshold = h.cfg.fast_verify_seconds if h.cfg.sprt_fast_seconds is None else h.cfg.sprt_fast_seconds
+            h.cfg.sprt_legit_fast = max(0.005, legit_fast_share(threshold, spec.legit.autofill_fraction, n=20_000))
         if spec.caps_lifted:
             h.lift_source_caps()
         else:
@@ -408,6 +413,8 @@ class Simulation:
                     sent[b] = times + [now]
                     return f"{b}{u_tail:0{tail}d}"
             return None                                     # every block's quota is spent: the pumper waits
+        if a.numbers_per_block:
+            u_tail = (u_tail % a.numbers_per_block) * 7                # a small pool of numbers, used again and again
         return f"{blocks[int(u_block * len(blocks))]}{u_tail:0{tail}d}"
 
     def _trust_pool(self):
@@ -542,7 +549,7 @@ class Simulation:
                                                  else l.no_whatsapp_solves))
         self._digest(ctx)
         user = dict(rid=None if warm else self.n_measured, warm=warm, cohort="returning" if returning else "first_time",
-                    minute=minute, block=mobile[:8], challenged=False, dispatched=False, delivered=False, completed=False, loss=None,
+                    minute=minute, block=mobile[:8], whatsapp=whatsapp, challenged=False, dispatched=False, delivered=False, completed=False, loss=None,
                     delayed=False, delay_s=0.0, channel=None, hit_stage=None, hit_minute=None, known_good=None, requests=0)
         if not warm:
             self.n_measured += 1
@@ -1048,6 +1055,8 @@ class Simulation:
                         "containment_sustain_min": spec.containment_sustain_min}}
         if not spec.attacker.attested:
             out["spec"]["attacker"].pop("attested", None)          # earlier records have no such field
+        if spec.attacker.numbers_per_block is None:
+            out["spec"]["attacker"].pop("numbers_per_block", None)
         for f, off in (("receipt_loss", 0.0), ("receipt_lag_mean_s", 0.0), ("event_jitter_s", 0.0)):
             if getattr(spec, f) != off:
                 out["spec"][f] = getattr(spec, f)
@@ -1064,6 +1073,14 @@ class Simulation:
                                "attacked_block": _bits([u["rid"] for u in measured if u.get("block") in attacked], n),
                                "after_stop": _bits([u["rid"] for u in measured if stop is not None and u["minute"] >= stop], n),
                                "hot_block": _bits([u["rid"] for u in measured if u.get("block") in set(self.hot_blocks)], n)}
+            if spec.record_groups:
+                names = sorted({u["block"] for u in measured})
+                at = {b: i for i, b in enumerate(names)}
+                out["groups"] = {"blocks": names, "attacked": sorted(at[b] for b in attacked if b in at),
+                                 "block_of": [at[u["block"]] for u in measured], "minute_of": [u["minute"] for u in measured],
+                                 "whatsapp": _bits([u["rid"] for u in measured if u["whatsapp"]], n),
+                                 "challenged": _bits([u["rid"] for u in measured if u["challenged"]], n),
+                                 "delivered": _bits([u["rid"] for u in measured if u["delivered"]], n)}
         return out
 
     @staticmethod

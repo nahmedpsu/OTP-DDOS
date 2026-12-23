@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.11.0 (2026-12-23)
+
+Revision studies after the first review at Future Internet. **No earlier result changes**: every addition is off by
+default and dropped from the spec key at its default, and `scripts/check_reproduction.py` replays 93 recorded runs with
+identical fields (`results/reproduction_check_2_11.md`).
+
+- **Fourth protocol** (`config/revision_protocol.json`, `src/otp_guard/evaluation/revision_study.py`), committed before
+  its runs: an equivalent calibration of the three policy families, the principal comparison on 50 new seeds with a
+  convergence analysis, the parts of the published quarantine that 2.10.0 simplified, and the distribution of harm over
+  blocks and groups of users.
+- **The published quarantine's options** (`block_quarantine_window`, `block_quarantine_metric`,
+  `block_quarantine_night`): rolling windows, distinct recipients, day and night thresholds.
+- **The speed test's own threshold** (`sprt_fast_seconds`), so that a calibration can move it without moving the risk
+  score's fast-verification signal; `AttackerSpec.numbers_per_block`; `SimSpec.record_groups`.
+- **Faster in-memory runs** (`store.py`, `reputation.py`, `services.py`): fewer copies and repeated look-ups, same
+  answers; a day-long run takes about a third less time. The simulator no longer needs numpy or scipy, so runs can be made
+  on PyPy (`scripts/sim_worker.py`).
+
 ## 2.10.0 (2026-11-25)
 
 Post-decision review studies. The manuscript was rejected by IEEE OJ-COMS; the reviewers asked for an
