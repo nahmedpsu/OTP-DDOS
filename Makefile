@@ -1,4 +1,4 @@
-.PHONY: install test test-report scenarios analysis evaluation evaluation-quick load-test figures headline replay-demo pseudocode smoke results counter-study review-studies run-api run-worker clean
+.PHONY: install test test-report scenarios analysis evaluation evaluation-quick load-test figures headline replay-demo pseudocode smoke results counter-study review-studies revision-studies lab checksums run-api run-worker clean
 
 PY ?= python3
 
@@ -42,7 +42,7 @@ pseudocode:         ## regenerate docs/pseudocode/ from the design document
 smoke:              ## boot the HTTP service on fakes and drive a flow; writes results/api_smoke.txt
 	$(PY) scripts/smoke_api.py
 
-results: test-report scenarios analysis evaluation counter-study review-studies load-test smoke figures headline   ## regenerate everything under results/ and paper/figures/
+results: test-report scenarios analysis evaluation counter-study review-studies revision-studies lab load-test smoke figures headline   ## regenerate everything under results/ and paper/figures/
 
 counter-study:      ## the destination-counter study (config/counter_protocol.json) -> results/counter_study.*
 	$(PY) scripts/run_counter_study.py
@@ -50,6 +50,19 @@ counter-study:      ## the destination-counter study (config/counter_protocol.js
 review-studies:     ## post-decision studies X0-X9 (config/review_protocol.json) -> results/review_studies.*, about 5 h on 2 cores
 	$(PY) scripts/run_review_studies.py
 	$(PY) scripts/analyse_review_studies.py
+
+revision-studies:   ## revision studies V1-V5 (config/revision_protocol.json) -> results/revision_studies.*, about 3 h on 2 cores with PyPy
+	$(PY) scripts/run_revision_studies.py --pypy pypy3
+	$(PY) scripts/run_revision_reference.py
+	$(PY) scripts/check_interpreters.py --pypy pypy3
+	$(PY) scripts/analyse_revision_studies.py
+	$(PY) scripts/cost_scenarios.py
+
+lab:                ## laboratory measurements on a real Redis (idle machine) -> results/lab_measurements.{md,json}, about 75 min
+	$(PY) scripts/lab_measurements.py
+
+checksums:          ## SHA-256 of every results/*.json and results/*.jsonl.gz
+	cd results && sha256sum *.json *.jsonl.gz > CHECKSUMS.sha256
 
 run-api:            ## run the HTTP service from the environment (.env)
 	PYTHONPATH=src $(PY) -m otp_guard.api

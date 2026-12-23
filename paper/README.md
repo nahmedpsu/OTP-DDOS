@@ -1,21 +1,15 @@
 # Manuscript
 
 `main.tex` is the manuscript in the MDPI template (`Definitions/mdpi.cls`, journal option `futureinternet`; the
-template files of `MDPI_template_ACS` are in `Definitions/`): one column, 22 pages in submission layout, 10 tables,
-4 figures, references in the MDPI style (`Definitions/mdpi.bst`, numbered in order of appearance). Its text is that of
-the 14-page two-column version with the author's language corrections; the conversion changed the front and back
-matter (five authors; Author Contributions, Funding, Institutional Review Board and Informed Consent statements, Data
-Availability, Acknowledgments with the AI-use statement, Conflicts of Interest, Abbreviations), the headings (title
-case), the names "Figure" and "Equation", and added two references from *Future Internet*. `supplement.tex` is its
-supplementary material (10 pages, two columns on `elsarticle.cls`, the article's reference style; Sections S1-S8,
-Tables S1-S9, Figures S1-S2, Algorithms S1-S3): the baseline and its gaps, the pipeline as implemented, the counter's
-warm-start bound, the simulator and the 25 attacker profiles, the source-side results, further destination results,
-the tables of the assumption studies, and the exploratory block-quarantine runs. The article points to it by those
-numbers, written out by hand, so renumbering the supplement means updating the article's pointers, and the supplement
-points to the article's sections, tables, figures and equations in the same way. Tables are filled by
-`scripts/paper_tables.py` from `results/`; Table 8 of the article (`tables/review_summary.tex`) is generated too, so
-none of its numbers is typed. Not reported in the article or its supplement, but still in `results/`: the two
-token-bucket policies and the break-even revenue shares. Earlier formats are in the history: the IEEE OJ-COMS version
+template files of `MDPI_template_ACS` are in `Definitions/`): the version revised after the first review at Future Internet,
+32 pages in submission layout, 15 tables, 7 figures, references in the MDPI style (`Definitions/mdpi.bst`, numbered in
+order of appearance). `supplement.tex` is its supplementary material (13 pages, two columns on `elsarticle.cls`, the
+article's reference style; Sections S1-S11, Tables S1-S18, Figures S1-S2, Algorithms S1-S3). The article points to the
+supplement by those numbers, written out by hand, and the supplement points to the article in the same way, so renumbering
+one means updating the other. Lines in `main.tex` that begin with `%%REV` name the reviewer comment that the next passage
+answers; `revision_fi/make_highlight.py` turns them into margin tags. `revision_fi/make_highlight_docx.py`
+builds the highlighted Word file. The submitted version is commit f138c5b. Tables are filled by `scripts/paper_tables.py` from `results/`. Not reported in the
+article or its supplement, but still in `results/`: the two token-bucket policies and the break-even revenue shares. Earlier formats are in the history: the IEEE OJ-COMS version
 (commit 2988f8d), the full 24-page Elsevier version (de6a700) and the 14-page Elsevier version with the language
 corrections (4712b01); the IEEE and Elsevier template files (`IEEEoj.cls`, `ojcoms.png`, `IEEEtran-doi.bst`,
 `elsarticle.cls`, `elsarticle-num-names.bst`) are kept here, and `highlights.txt` holds the highlights written for the
@@ -26,11 +20,12 @@ Ghostscript (`Definitions/logo-mdpi-eps-converted-to.pdf` is kept so that a buil
 `make word` builds `main.docx` (`make_docx.py`, from the last LaTeX run). Earlier response letters are kept as
 `rebuttal*.js` / `.docx`.
 
-Figures in the article: Figure 1 `fig8_defense_path.png`, Figure 2 `fig10_steps.png`, Figure 3 `fig7a_service`,
-Figure 4 `fig7c_security60`. In the supplement: Figure S1 `fig12_architecture.png`, Figure S2 `fig7b_security20`,
-Algorithms S1-S3 `alg1_v1_body.tex`, `alg2_v2_body.tex`, `alg3_sim_body.tex`. The threat-model and method-overview
-drawings (`fig9_threat_model.png`, `fig11_method.png`) are no longer used. The table below keeps the numbering of
-revision 8.
+Figures in the article: Figure 1 `fig1_path_revised.png` and Figure 2 `fig2_steps_revised.png` (the author's drawings),
+Figure 3 `fig13_calibration`, Figure 4 `fig14_convergence`, Figure 5 `fig7a_service`, Figure 6 `fig7c_security60`, Figure 7
+`fig15_harm`. In the supplement: Figure S1 `fig12_architecture.png`, Figure S2 `fig7b_security20`, Algorithms S1-S3
+`alg1_v1_body.tex`, `alg2_v2_body.tex`, `alg3_sim_body.tex`. The earlier drawings (`fig8_defense_path.png`,
+`fig10_steps.png`, `fig9_threat_model.png`, `fig11_method.png`) are no longer used. The table below keeps the numbering of
+revision 8; figures 13 to 15 read `results/revision_studies.json`.
 
 ## Figures
 

@@ -134,6 +134,16 @@ def body_latex():
         return f"\\subsubsection*{{{counters[0]}.{counters[1]}.{counters[2]}. {name}}}"
     s = re.sub(r"\\(section|subsection|subsubsection)\{([^}]*)\}", number_heading, s)
 
+    # the note under a table becomes a paragraph after it
+    def move_note(m):
+        inner = m.group(0)
+        i = inner.find("\\tabnote{")
+        if i < 0:
+            return inner
+        text, end = braced(inner, i + len("\\tabnote"))
+        return inner[:i] + inner[end:] + f"\n\nTABNOTEMARK {text}\n\n"
+    s = re.sub(r"\\begin\{table\}.*?\\end\{table\}", move_note, s, flags=re.S)
+
     # generated tables, figures, layout-only commands
     s = re.sub(r"\\tablerows\{([^}]*)\}", lambda m: table_rows(m.group(1)), s)
     # tabular* filled to the column or text width -> a plain tabular (Word tables are fitted below)
@@ -145,6 +155,7 @@ def body_latex():
                 "\\raggedright", "\\allowbreak", "\\bottomrule", "\\toprule", "\\midrule"):
         s = s.replace(cmd + " ", " ").replace(cmd, "\\hline" if cmd in ("\\toprule", "\\midrule", "\\bottomrule") else "")
     s = re.sub(r"\\setlength\{[^}]*\}\{[^}]*\}", "", s)
+    s = re.sub(r"\\multicolumn\{(\d+)\}\{@\{\}([lcr])\}", r"\\multicolumn{\1}{\2}", s)
     s = re.sub(r"\\cmidrule(\([a-z]*\))?\{[^}]*\}", "", s)
     s = re.sub(r"\\begin\{(table|figure)\*?\}\[[^\]]*\]", r"\\begin{\1}", s)
     s = re.sub(r"\\end\{(table|figure)\*\}", r"\\end{\1}", s)
@@ -274,8 +285,14 @@ def fit_table(tbl, total_dxa=9072):
                 longest[col] = max(longest[col], min(len(text) + (2 if "[" in text else 0), 40))
                 word[col] = max([word[col]] + [min(len(w), 16) for w in text.split()])
             col += n
-    weights = [max(l, w) + 2 for l, w in zip(longest, word)]
-    widths = [int(total_dxa * w / sum(weights)) for w in weights]
+    # every column first gets room for its longest word, then the rest is shared in proportion to the longest cells
+    need = [96 * w + 130 for w in word]
+    if sum(need) >= total_dxa:
+        widths = [int(total_dxa * x / sum(need)) for x in need]
+    else:
+        extra = [max(l - w, 0) for l, w in zip(longest, word)]
+        rest = total_dxa - sum(need)
+        widths = [int(x + rest * e / sum(extra)) if sum(extra) else int(x + rest / ncols) for x, e in zip(need, extra)]
     grid = t.find(qn("w:tblGrid"))
     for gc, w in zip(grid.findall(qn("w:gridCol")), widths):
         gc.set(qn("w:w"), str(w))
@@ -382,7 +399,7 @@ def style_document(path):
 
     marks = {"TITLEMARK ": ("title", 16), "AUTHORMARK ": ("author", 12), "AFFILMARK ": ("affil", 10),
              "CORRMARK ": ("corr", 9), "NOTEMARK ": ("note", 9), "ABSTRACTMARK ": ("abstract", 11),
-             "KEYWORDSMARK ": ("keywords", 11), "REFMARK ": ("ref", 10)}
+             "KEYWORDSMARK ": ("keywords", 11), "REFMARK ": ("ref", 10), "TABNOTEMARK ": ("tabnote", 9)}
     for p in doc.paragraphs:
         for mark, (kind, size) in marks.items():
             if p.text.startswith(mark):
@@ -413,6 +430,8 @@ def style_document(path):
                 if kind == "ref":
                     pf.left_indent, pf.first_line_indent = Cm(0.8), Cm(-0.8)
                     pf.line_spacing, pf.space_after = 1.0, Pt(3)
+                if kind == "tabnote":
+                    pf.line_spacing, pf.space_before, pf.space_after = 1.0, Pt(3), Pt(10)
                 if kind == "abstract":
                     pf.line_spacing = 1.5
                 break
@@ -461,6 +480,9 @@ def style_document(path):
                     edges["bottom"] = {"val": "single", "sz": 8}
                 if edges:
                     set_cell_border(cell, **edges)
+    zoom = doc.settings.element.find(qn("w:zoom"))                  # pandoc writes it after elements it must precede
+    if zoom is not None:
+        doc.settings.element.remove(zoom)
     doc.save(path)
 
 

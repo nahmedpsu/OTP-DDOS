@@ -52,6 +52,8 @@ def save(fig, out, name, rect=None, tight=True):
     fig.patch.set_facecolor(SURFACE)
     if tight:
         fig.tight_layout(rect=rect) if rect else fig.tight_layout()
+    if any(name.startswith(x) for x in ("fig7a", "fig7b", "fig7c", "fig13", "fig14", "fig15")):
+        fig.patch.set_facecolor("white")
     fig.savefig(out / f"{name}.png", dpi=220); fig.savefig(out / f"{name}.svg"); fig.savefig(out / f"{name}.pdf")
     plt.close(fig)
 
@@ -506,9 +508,9 @@ def fig7_counter_boundary(CS, out, runs_path=ROOT / "results" / "counter_study_r
                     measured.append(h)
         if cond:
             cells = {c["blocks"]: c for c in cond["cells"] if c["minutes"] == mins and c["pumper"] == "spreading, never verifies"}
-            for key, col, lab, mk, ls in (("tests_estimate", C["blue"], "Eq. 2: tests", "D", ":"),
-                                          ("counter_cold", C["green"], "Eq. 3: counter, cold", "^", ":"),
-                                          ("counter_warm", C["orange"], "Eq. 4: counter, warm", "v", "-.")):
+            for key, col, lab, mk, ls in (("tests_estimate", C["blue"], "Eq. 1: tests", "D", ":"),
+                                          ("counter_cold", C["green"], "Eq. 2: counter, cold", "^", ":"),
+                                          ("counter_warm", C["orange"], "Eq. S3: counter, warm", "v", "-.")):
                 h, = ax.plot(blocks, [cells[b][key] for b in blocks], color=col, linestyle=ls, linewidth=1.6, marker=mk, markersize=9,
                              markerfacecolor="none", markeredgewidth=1.6, label=lab)
                 if mins == 60:
@@ -537,25 +539,34 @@ def plain(ax):
     ax.tick_params(colors="black", labelsize=9, direction="out")
 
 
+def legend_below(ax, handles=None, labels=None, ncol=2, bottom=0.31):
+    """The legend under the axes, so that it never covers a measured point."""
+    fig = ax.figure
+    if handles is None:
+        handles, labels = ax.get_legend_handles_labels()
+    fig.subplots_adjust(left=0.12, right=0.985, top=0.975, bottom=bottom)
+    fig.legend(handles, labels, loc="lower center", ncol=ncol, fontsize=8, frameon=False, handlelength=2.6, columnspacing=1.6, labelspacing=0.45)
+
+
 def fig7_panels(CS, out, runs_path=ROOT / "results" / "counter_study_runs.jsonl.gz", cond_path=None):
     """The counter's operating boundary (results/counter_study.json, E4) as three plain column-width
     figures: fig7a_service, the hot blocks' users' attributable loss against their legitimate rate,
     attack-free and under a pumper on the same blocks; fig7b_security20, leakage in 20 minutes against
     the blocks a pumper spreads over, at full rate and paced to the quota; fig7c_security60, leakage in
-    60 minutes at full rate against the estimates of Equations 2-4 (results/condition_check.json).
+    60 minutes at full rate against the estimates of Equations 1 and 2 and Supplementary Equation S3 (results/condition_check.json).
     Means over five seeds; the error bars are the recorded 95 % bootstrap intervals. The legends name
     the series in words; the conditions they share are stated in the text that cites each figure."""
     E4 = CS["E4"]
     cond = json.loads(pathlib.Path(cond_path).read_text()) if cond_path and pathlib.Path(cond_path).exists() else None
-    POL = {"none": ("no destination policy", "black", "o"), "sequential T1000 c1": ("sequential tests (default)", "tab:blue", "s"),
+    POL = {"none": ("no policy", "black", "o"), "sequential T1000 c1": ("sequential tests", "tab:blue", "s"),
            "counter graded 4/10 min": ("counter, 4 per 10 min", "tab:green", "^")}
     # (a) service
-    fig, ax = plt.subplots(figsize=(4.6, 3.4))
+    fig, ax = plt.subplots(figsize=(5.6, 4.1))
     plain(ax)
     rates = sorted({float(k.split("|")[0]) for k in E4["service"]})
     for pol in ("counter graded 4/10 min", "sequential T1000 c1"):
         lab, col, mk = POL[pol]
-        for cnd, ls, word in (("benign", "--", "no attack"), ("attacked", "-", "pumper on the block")):
+        for cnd, ls, word in (("benign", "--", "no attack"), ("attacked", "-", "under attack")):
             ys, lo, hi = [], [], []
             for r in rates:
                 key = f"{r:g}|0.7|{cnd}|{pol}"
@@ -565,15 +576,14 @@ def fig7_panels(CS, out, runs_path=ROOT / "results" / "counter_study_runs.jsonl.
             ax.errorbar(rates, ys, yerr=[[y - l for y, l in zip(ys, lo)], [h - y for y, h in zip(ys, hi)]], color=col, linestyle=ls,
                         marker=mk, markersize=4.5, linewidth=1.3, capsize=2, elinewidth=0.8, markerfacecolor=col if cnd == "attacked" else "white",
                         label=f"{lab.split(' (')[0]}, {word}")
-    ax.axvline(4, color="black", linestyle=":", linewidth=1.0, label="the counter's quota")
+    ax.axvline(4, color="black", linestyle=":", linewidth=1.0, label="quota of the counter")
     ax.axhline(0, color="black", linewidth=0.6)
     ax.set_xscale("log"); ax.set_xticks(rates); ax.set_xticklabels([f"{r:g}" for r in rates])
     ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.set_xlabel("legitimate sends per block per 10 min", fontsize=9)
-    ax.set_ylabel("completions lost by the block's users (points)", fontsize=9)
+    ax.set_xlabel("legitimate messages per block per 10 min", fontsize=9)
+    ax.set_ylabel("completion lost by users of the block (points)", fontsize=9)
     h, l = ax.get_legend_handles_labels()
-    ax.legend(h[1:] + h[:1], l[1:] + l[:1], loc="upper left", fontsize=7.5, frameon=True, framealpha=1, edgecolor="#bbbbbb", handlelength=2.2)
-    fig.subplots_adjust(left=0.13, right=0.98, top=0.97, bottom=0.15)
+    legend_below(ax, h[1:] + h[:1], l[1:] + l[:1])
     save(fig, out, "fig7a_service", tight=False)
     # (b) 20 minutes: measured, at full rate and paced to the quota
     blocks = sorted({int(k.split("|")[0]) for k in E4["security"]})
@@ -587,35 +597,137 @@ def fig7_panels(CS, out, runs_path=ROOT / "results" / "counter_study_runs.jsonl.
     def axes_log(ax, mins):
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xticks(blocks); ax.set_xticklabels([str(b) for b in blocks])
         ax.xaxis.set_minor_formatter(NullFormatter())
-        ax.set_xlabel("blocks the pumper spreads over", fontsize=9)
-        ax.set_ylabel(f"SMS leaked in {mins} minutes", fontsize=9)
+        ax.set_xlabel("number of attacked blocks", fontsize=9)
+        ax.set_ylabel(f"messages leaked in {mins} minutes", fontsize=9)
 
-    fig, ax = plt.subplots(figsize=(4.6, 3.4))
+    fig, ax = plt.subplots(figsize=(5.6, 4.1))
     plain(ax)
     for pol in ("none", "sequential T1000 c1", "counter graded 4/10 min"):
-        series(ax, pol, "spreading, never verifies", 20, "-", True, f"{POL[pol][0]}, pumper at full rate")
+        series(ax, pol, "spreading, never verifies", 20, "-", True, f"{POL[pol][0]}, full rate")
     for pol in ("sequential T1000 c1", "counter graded 4/10 min"):
-        series(ax, pol, "quota-aware", 20, "--", False, f"{POL[pol][0]}, pumper paced to the quota")
+        series(ax, pol, "quota-aware", 20, "--", False, f"{POL[pol][0]}, limited rate")
     axes_log(ax, 20)
-    ax.legend(loc="lower right", fontsize=7.5, frameon=True, framealpha=1, edgecolor="#bbbbbb", handlelength=2.4)
-    fig.subplots_adjust(left=0.13, right=0.98, top=0.97, bottom=0.15)
+    legend_below(ax)
     save(fig, out, "fig7b_security20", tight=False)
     # (c) 60 minutes: measured at full rate, against the estimates from the rules
-    fig, ax = plt.subplots(figsize=(4.6, 3.4))
+    fig, ax = plt.subplots(figsize=(5.6, 4.1))
     plain(ax)
     for pol in ("none", "sequential T1000 c1", "counter graded 4/10 min"):
         series(ax, pol, "spreading, never verifies", 60, "-", True, f"{POL[pol][0]}, measured")
     if cond:
         cells = {c["blocks"]: c for c in cond["cells"] if c["minutes"] == 60 and c["pumper"] == "spreading, never verifies"}
-        for key, col, lab, mk, ls in (("tests_estimate", "tab:blue", "tests, estimate from the rules (Eq. 2)", "D", ":"),
-                                      ("counter_cold", "tab:green", "counter, cold-start bound (Eq. 3)", "v", ":"),
-                                      ("counter_warm", "tab:red", "counter, warm-start bound (Eq. 4)", "x", "-.")):
+        for key, col, lab, mk, ls in (("tests_estimate", "tab:blue", "tests, estimate (Equation 1)", "D", ":"),
+                                      ("counter_cold", "tab:green", "counter, bound (Equation 2)", "v", ":"),
+                                      ("counter_warm", "tab:red", "counter, open windows (Equation S3)", "x", "-.")):
             ax.plot(blocks, [cells[b][key] for b in blocks], color=col, linestyle=ls, linewidth=1.2, marker=mk, markersize=6,
                     markerfacecolor="white", markeredgewidth=1.2, label=lab)
     axes_log(ax, 60)
-    ax.legend(loc="lower right", fontsize=7.5, frameon=True, framealpha=1, edgecolor="#bbbbbb", handlelength=2.4)
-    fig.subplots_adjust(left=0.13, right=0.98, top=0.97, bottom=0.15)
+    legend_below(ax)
     save(fig, out, "fig7c_security60", tight=False)
+
+
+FAM = {"tests": ("sequential tests", "tab:blue", "s"), "counter": ("counter", "tab:green", "^"), "quarantine": ("quarantine", "tab:orange", "D")}
+
+
+def fig13_calibration(RV, out):
+    """Every setting that the equivalent calibration tried (results/revision_studies.json): summed leakage against benign cost,
+    with the least leakage of each family at each cost level and the settings selected at the main level."""
+    S = RV["calibration"]["settings"]
+    fig, ax = plt.subplots(figsize=(5.8, 4.3)); plain(ax)
+    x = lambda v: max(v["cost"], 0.004)                                                                # noqa: E731
+    for fam, (lab, col, mk) in FAM.items():
+        mine = [(n, v) for n, v in S.items() if v["family"] == fam]
+        ax.scatter([x(v) for _, v in mine], [v["sum"] for _, v in mine], s=22, marker=mk, facecolor="white", edgecolor=col, linewidth=1.0, label=lab, zorder=3)
+        front, best = [], float("inf")
+        for n, v in sorted(mine, key=lambda t: (x(t[1]), t[1]["sum"])):
+            if v["sum"] < best:
+                best = v["sum"]; front.append((x(v), best))
+        xs, ys = [front[0][0]], [front[0][1]]
+        for (a, b) in front[1:]:
+            xs += [a, a]; ys += [ys[-1], b]
+        xs.append(90); ys.append(ys[-1])
+        ax.plot(xs, ys, color=col, linewidth=1.3, zorder=2)
+        sel = S[RV["calibration"]["selected"][fam]["main"]]
+        ax.scatter([x(sel)], [sel["sum"]], s=80, marker=mk, color=col, zorder=4, label=f"{lab}, selected")
+    for lv, word in ((0.1, "strict"), (0.5, "main")):
+        ax.axvline(lv, color="black", linestyle=":", linewidth=1.0)
+        ax.text(lv * 0.93, 0.985, f"{word} level", rotation=90, va="top", ha="right", fontsize=7.5, transform=ax.get_xaxis_transform())
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(0.003, 90)
+    ax.set_xticks([0.004, 0.01, 0.1, 1, 10]); ax.set_xticklabels(["0", "0.01", "0.1", "1", "10"]); ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlabel("benign cost (points of completion)", fontsize=9); ax.set_ylabel("messages leaked, sum of four attack types", fontsize=9)
+    h, l = ax.get_legend_handles_labels()
+    o = [i for i in range(len(l)) if "selected" not in l[i]] + [i for i in range(len(l)) if "selected" in l[i]]
+    legend_below(ax, [h[i] for i in o], [l[i] for i in o], ncol=2, bottom=0.30)
+    save(fig, out, "fig13_calibration", tight=False)
+
+
+CONV_LABELS = [("sequential T1000 c1", "Tests, $T1000$, $c1$"), ("sequential T300 c0", "Tests, $T300$, $c0$"), ("counter graded 4/10 min", "Counter 4/10"),
+               ("counter graded 160/day", "Counter 160/day"), ("counter+01", "Counter 4/20"), ("quarantine 2/5 min, 9-digit prefix", "Quarantine 2/5"),
+               ("quarantine 6/5 min, 8-digit prefix", "Quarantine 6/5"), ("quarantine+07", "Quarantine 5/5")]
+
+
+def fig14_convergence(RV, out, names):
+    """Half-width of the 95 % interval of the summed leakage, and how often n seeds rank the policies as all seeds do."""
+    k = RV["principal"]["convergence"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.6))
+    ns = k["n"]
+    mk = ["o", "s", "^", "D", "v", "P", "X", "*", "<"]
+    pal = ["tab:blue", "tab:cyan", "tab:green", "tab:olive", "tab:orange", "tab:red", "tab:purple", "tab:brown", "tab:pink"]
+    plain(a); plain(b)
+    for i, (n, lab) in enumerate(names):
+        a.plot(ns, [k["half_width_pct"][n][str(x)] for x in ns], marker=mk[i], markersize=4, linewidth=1.2, color=pal[i], label=lab)
+    a.set_xlabel("number of seeds", fontsize=9); a.set_ylabel("95% interval, half-width (% of mean)", fontsize=9); a.set_ylim(bottom=0)
+    lab = dict(names)
+    P = [[100 * k["p_pairs"][str(x)][i] for x in ns] for i in range(len(k["order"]) - 1)]
+    close = sorted(range(len(P)), key=lambda i: P[i][ns.index(10)])[:2]
+    rest = [min(P[i][j] for i in range(len(P)) if i not in close) for j in range(len(ns))]
+    b.plot(ns, rest, marker="o", markersize=4, linewidth=1.3, color="black", label=f"the other {len(P) - 2} neighboring pairs (lowest value)")
+    for i, c, ls, m in zip(close, ("tab:red", "tab:blue"), ("--", "-."), ("s", "D")):
+        b.plot(ns, P[i], marker=m, markersize=4, linewidth=1.3, color=c, linestyle=ls, label=f"{lab[k['order'][i]]} and {lab[k['order'][i + 1]].lower()}")
+    b.set_xlabel("number of seeds", fontsize=9); b.set_ylabel("subsets with same order (%)", fontsize=9); b.set_ylim(40, 103)
+    for ax, t in ((a, "(a)"), (b, "(b)")):
+        ax.text(0.0, 1.02, t, transform=ax.transAxes, fontsize=9, fontweight="bold")
+    fig.subplots_adjust(left=0.08, right=0.99, top=0.93, bottom=0.36, wspace=0.24)
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.19), ncol=2, fontsize=7.6, frameon=False, handlelength=2.2, columnspacing=1.2)
+    b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.19), ncol=1, fontsize=7.6, frameon=False, handlelength=2.6)
+    save(fig, out, "fig14_convergence", tight=False)
+
+
+def fig15_harm(RV, out):
+    """(a) completion of three groups of users of the attacked blocks, by policy; (b) attack-free campaign day: the loss of every
+    block, blocks sorted by loss."""
+    A, C = RV["harm"]["hour: four pumpers"], RV["harm"]["day: campaign day, no attack"]
+    arms = [("none", "No policy"), ("sequential T1000 c1", "Tests, $T1000$, $c1$"), ("sequential T300 c0", "Tests, $T300$, $c0$"), ("counter graded 4/10 min", "Counter 4/10"),
+            ("counter 4/10 min + sequential", "Counter and tests"), ("quarantine 2/5 min, 9-digit prefix", "Quarantine 2/5, prefix"), ("quarantine 6/5 min, 8-digit prefix", "Quarantine 6/5, block")]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.7), gridspec_kw={"width_ratios": [1.15, 1]})
+    plain(a); plain(b)
+    ys = list(range(len(arms)))[::-1]
+    def pooled(arm, gs):
+        g = A[arm]["groups"]
+        return sum(g[k]["completed_pct"] * g[k]["users"] for k in gs) / sum(g[k]["users"] for k in gs)
+    series = [("returning users", ("attacked / returning / WhatsApp", "attacked / returning / no WhatsApp"), "D", "tab:green"),
+              ("first-time users with WhatsApp", ("attacked / first-time / WhatsApp",), "s", "tab:blue"),
+              ("first-time users without WhatsApp", ("attacked / first-time / no WhatsApp",), "o", "tab:red")]
+    for lab, gs, mk, col in series:
+        a.scatter([pooled(k, gs) for k, _ in arms], ys, marker=mk, s=34, color=col, zorder=3, label=lab)
+    allu = [sum(g["completed_pct"] * g["users"] for g in A[k]["groups"].values()) / sum(g["users"] for g in A[k]["groups"].values()) for k, _ in arms]
+    a.scatter(allu, ys, marker="|", s=150, color="black", linewidth=1.6, zorder=4, label="average of all users")
+    a.set_yticks(ys); a.set_yticklabels([l for _, l in arms], fontsize=8); a.set_xlim(-3, 80)
+    a.set_xlabel("completion under attack (%)", fontsize=9)
+    x = list(range(0, 101, 2))
+    sty = {"sequential T1000 c1": ("tab:blue", "-"), "sequential T300 c0": ("tab:cyan", "--"), "counter graded 4/10 min": ("tab:green", "-"),
+           "quarantine 2/5 min, 9-digit prefix": ("tab:red", "--"), "quarantine 6/5 min, 8-digit prefix": ("tab:purple", "-")}
+    for k, lab in arms:
+        if k in sty:
+            b.plot(x, C[k]["blocks"]["percentiles"], color=sty[k][0], linestyle=sty[k][1], linewidth=1.5, label=lab)
+    b.set_xlabel("blocks, sorted by loss (%)", fontsize=9); b.set_ylabel("completion lost on a campaign day (points)", fontsize=9)
+    b.set_xlim(0, 100); b.set_ylim(-1.5, 62)
+    for ax, t in ((a, "(a)"), (b, "(b)")):
+        ax.text(0.0, 1.02, t, transform=ax.transAxes, fontsize=9, fontweight="bold")
+    fig.subplots_adjust(left=0.185, right=0.975, top=0.93, bottom=0.27, wspace=0.24)
+    a.legend(loc="upper center", bbox_to_anchor=(0.36, -0.17), ncol=2, fontsize=7.4, frameon=False, handlelength=1.4, columnspacing=1.0, handletextpad=0.4)
+    b.legend(loc="upper left", fontsize=7.6, frameon=True, framealpha=1, edgecolor="#bbbbbb", handlelength=2.2)
+    save(fig, out, "fig15_harm", tight=False)
 
 
 def main():
@@ -641,6 +753,11 @@ def main():
         fig7_panels(json.loads(cs.read_text()), out, pathlib.Path(a.results) / "counter_study_runs.jsonl.gz",
                     pathlib.Path(a.results) / "condition_check.json")
         print("wrote fig7a_service, fig7b_security20, fig7c_security60")
+    rv = pathlib.Path(a.results) / "revision_studies.json"
+    if rv.exists():
+        RV = json.loads(rv.read_text())
+        fig13_calibration(RV, out); fig14_convergence(RV, out, CONV_LABELS); fig15_harm(RV, out)
+        print("wrote fig13_calibration, fig14_convergence, fig15_harm")
 
 
 if __name__ == "__main__":

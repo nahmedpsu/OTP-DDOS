@@ -12,11 +12,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT = "fine_key_plus_fast_resolution (default)"
 CARRIERS = ["concentrated_pumper_no_verify", "concentrated_pumper_verifies_instantly",
             "concentrated_pumper_verifies_humanlike", "concentrated_pumper_solves_challenges"]
-ATTACKERS = [("naive_single_client", "Single client"), ("datacenter_rotation", "Datacenter rotation"),
-             ("premium_pumping", "Premium pumping"), ("sequential_numbers", "Sequential numbers"),
-             ("residential_reused_profile", "Reused profile"), ("residential_bot", "Residential bot"),
-             ("residential_captcha_farm", "Farmed CAPTCHA"), ("residential_aged_fps", "Aged fingerprints"),
-             ("spoofed_platform", "Forged header")]
+ATTACKERS = [("naive_single_client", "Single client"), ("datacenter_rotation", "Hosting-network rotation"),
+             ("premium_pumping", "Pumping, premium prefix"), ("sequential_numbers", "Consecutive numbers"),
+             ("residential_reused_profile", "Reused browser profile"), ("residential_bot", "Residential bot"),
+             ("residential_captcha_farm", "CAPTCHA farm"), ("residential_aged_fps", "CAPTCHA farm, aged fingerprints"),
+             ("spoofed_platform", "CAPTCHA farm, forged header")]
 DESIGNS = [("v1", "v1"), ("v1_corrected", "v1-corrected"), ("budget_only", "budget-only"), ("block_limit_only", "block-limit"),
            ("conversion_only", "conversion-only"), ("speed_only", "speed-only"), ("v2", "v2")]
 
@@ -102,12 +102,12 @@ def matched(E):
     roles = [("none", "none"), ("default", "sequential T1000 c1"),
              ("best sequential at the service target", None), ("best counter_graded_short at the service target", None),
              ("best counter_graded_daily at the service target", None)]
-    labels = {"none": "none", "default": "sequential $T1000$, $c1$ (default)"}
+    labels = {"none": "No policy", "default": "Tests, $T1000$, $c1$ (default)"}
     rows = []
     for role, fixed in roles:
         s = fixed or sel[role]
         if role.startswith("best sequential"):
-            lab = f"{tex_setting(s)} (selected at tuning target)"
+            lab = f"{tex_setting(s)} (selected)"
         elif role.startswith("best counter_graded_short"):
             lab = f"{tex_setting(s)} (selected)"
         elif role.startswith("best counter_graded_daily"):
@@ -126,18 +126,18 @@ def matched(E):
 def tex_setting(s):
     if s.startswith("sequential"):
         _, t, c = s.split()
-        return f"sequential ${t}$, ${c}$"
+        return f"Tests, ${t}$, ${c}$"
     if s.startswith("counter graded") and "/" in s:
         q, per = s.split()[2].split("/")
-        return f"counter, graded, {q} per {per.replace('min', '').strip()} min" if "min" in s else f"counter, graded, {q} per day"
+        return f"Counter, {q} per {per.replace('min', '').strip()} min" if "min" in s else f"Counter, {q} per day"
     return s
 
 
 def claims(CS):
     C = CS["E2"]["claims"]
-    stmt = {"K1": "Leaks at most 10\\% of attack requests", "K2": "Attack-free attributable loss at most 0.5 points",
-            "K3": "Attributable loss under attack at most 0.5 points", "K4": "Leaks no more than the default sequential tests",
-            "K5": "Attributable loss under attack at most the default's plus 0.25 points"}
+    stmt = {"K1": "Leakage at most 10\\% of the attack requests", "K2": "Benign cost at most 0.5 points",
+            "K3": "Extra harm at most 0.5 points", "K4": "Leakage no higher than with the default tests",
+            "K5": "Extra harm at most that of the default tests plus 0.25 points"}
     rows = []
     for k in ("K1", "K2", "K3", "K4", "K5"):
         c = C[k]
@@ -146,7 +146,7 @@ def claims(CS):
         iv_true = "--" if iv_cells is None else f"{iv_cells - len(iv)}/{iv_cells}"
         res = "holds" if c["holds"] else "fails"
         if k == "K4" and c["holds"] and iv_cells and (iv_cells - len(iv)) / iv_cells < 0.9:
-            res = "holds pooled, not for IV"
+            res = "holds over all types, not for IV alone"
         rows.append(f"{k} & {stmt[k]} & {c['true']}/{c['cells']} ({100 * c['share']:.0f}\\%) & {iv_true} & {res} \\\\")
     return "\n".join(rows)
 
@@ -154,8 +154,8 @@ def claims(CS):
 def attacked(R5):
     A = R5["C_attacked_service"]["200 shared"]
     four = A["four carriers"]
-    pols = [("none", "none"), ("sequential T1000 c1", "sequential, default"), ("sequential T300 c0", "sequential $T300$, $c0$"),
-            ("counter graded 4/10 min", "counter, 4 per 10 min"), ("counter 4/10 min + sequential", "counter + sequential")]
+    pols = [("none", "No policy"), ("sequential T1000 c1", "Tests, $T1000$, $c1$"), ("sequential T300 c0", "Tests, $T300$, $c0$"),
+            ("counter graded 4/10 min", "Counter, 4 per 10 min"), ("counter 4/10 min + sequential", "Counter and tests")]
     # the two token buckets of results/round5_analyses.json are not reported in the shortened manuscript
     ra = []
     for key, lab in pols:
@@ -226,6 +226,13 @@ def figure1_key(E, runs_path):
 
 # ---------------------------------------------------------------- post-decision review studies (2.10.0)
 SHORT = ("NV", "IV", "HL", "CB")
+SHAPES = {"flat": "Stationary", "diurnal": "Varying", "diurnal with campaigns": "Varying, two campaigns"}
+ATT = {"concentrated, never verifies": "Concentrated, enters no code (NV)", "concentrated, verifies 60 % after 30 s": "Concentrated, enters 60\\% after 30\\,s (HL)",
+       "spread over 30 blocks, never verifies": "Spread over 30 blocks, enters no code", "paced to the quota over 30 blocks": "Spread over 30 blocks, rate limited to the quota",
+       "trust building, then flooding (concentrated)": "Trust building, then flooding, concentrated",
+       "verifies 30 % after 30 s": "Enters 30\\% after 30\\,s", "verifies 90 % after 30 s": "Enters 90\\% after 30\\,s", "verifies 30 % within 1 s": "Enters 30\\% within 1\\,s",
+       "verifies 90 % after 10 s": "Enters 90\\% after 10\\,s", "never verifies, 10 blocks": "Enters no code, 10 blocks", "never verifies, 5 a minute": "Enters no code, 5 requests per minute",
+       "never verifies, 120 a minute": "Enters no code, 120 requests per minute", "buys challenges, verifies 60 % after 30 s": "Purchases solutions, enters 60\\% after 30\\,s"}
 
 
 def _m(t, d=0):
@@ -243,13 +250,13 @@ def esc(label):
 def _pol(name, ext):
     return {"none": "none", "sequential T1000 c1": "tests, default", "sequential T300 c0": "tests, $T300$, $c0$",
             "counter graded 4/10 min": "counter, 4 per 10 min", "counter graded 160/day": "counter, 160 per day",
-            "counter 4/10 min + sequential": "counter + tests", "external baseline": "quarantine"}.get(name, name)
+            "counter 4/10 min + sequential": "counter and tests", "external baseline": "quarantine"}.get(name, name)
 
 
 def tex_quarantine(name):
     k = name.split()[1].split("/")[0]
     d = name.split(", ")[1].split("-")[0]
-    return f"quarantine, {k} per 5 min, {d}-digit prefix"
+    return f"Quarantine, {k} per 5 min, {'prefix' if d == '9' else 'block'}"
 
 
 def matched_external(RS):
@@ -257,16 +264,16 @@ def matched_external(RS):
     for d in ("9", "8"):
         r = RS["X0"]["evaluation"][d]
         lg = r["legit_0.65"]
-        rows.append(f"{tex_quarantine(r['setting'])} (external, selected) & " + " & ".join(_m(r["leak"][k]) for k in SHORT) +
+        rows.append(f"{tex_quarantine(r['setting'])} (selected) & " + " & ".join(_m(r["leak"][k]) for k in SHORT) +
                     f" & {n(lg['legit_completed_pct'][0], 2)}\\% & {_m(r['benign_cost_0.65'], 2)} & {n(lg['legit_challenge_rate_pct'][0], 2)}\\% & "
                     f"{n(lg['legit_refusal_rate_pct'][0], 2)}\\% & -- \\\\")
     return "\n".join(rows)
 
 
-X1_LABELS = {"default": "default ($p_\\ell$ 0.8, $p_a$ 0.1, $q_\\ell$ 0.2, $q_a$ 0.9)", "p_l 0.65": "$p_\\ell = 0.65$",
+X1_LABELS = {"default": "Default ($p_\\ell$ 0.8, $p_a$ 0.1, $q_\\ell$ 0.2, $q_a$ 0.9)", "p_l 0.65": "$p_\\ell = 0.65$",
              "p_l 0.9": "$p_\\ell = 0.9$", "p_a 0.05": "$p_a = 0.05$", "p_a 0.3": "$p_a = 0.3$", "q_l 0.4": "$q_\\ell = 0.4$",
-             "q_a 0.7": "$q_a = 0.7$", "matched to the traffic": "matched to the traffic",
-             "matched to the traffic, T300 c0": "matched to the traffic, $T300$, $c0$"}
+             "q_a 0.7": "$q_a = 0.7$", "matched to the traffic": "Fitted to the traffic",
+             "matched to the traffic, T300 c0": "Fitted to the traffic, $T300$, $c0$"}
 
 
 def x1(RS):
@@ -283,10 +290,15 @@ def x1(RS):
 X2_ARMS = ["sequential T1000 c1", "sequential T300 c0", "counter graded 4/10 min"]
 
 
+def x2_label(v):
+    v = {"base": "base model"}.get(v, v).replace("autofill", "automatic completion").replace("median entry", "median entry delay")
+    return esc(v if v.startswith("WhatsApp") else v[0].upper() + v[1:])
+
+
 def x2(RS):
     rows = []
     for v, arms in RS["X2"].items():
-        rows.append(f"{esc(v)} & " + " & ".join(_m(arms[a]["benign_cost"], 2) for a in X2_ARMS) + " & " +
+        rows.append(f"{x2_label(v)} & " + " & ".join(_m(arms[a]["benign_cost"], 2) for a in X2_ARMS) + " & " +
                     " & ".join(_m(arms[a]["leak"]) for a in ["none"] + X2_ARMS) + " & " +
                     " & ".join(_m(arms[a]["extra_harm_attacked"], 1) for a in X2_ARMS) + " \\\\")
     return "\n".join(rows)
@@ -296,8 +308,8 @@ def x3(RS):
     rows = []
     for key, pols in RS["X3"].items():
         for name, r in pols.items():
-            lab = {"none": "none", "sequential T1000 c1": "tests, default", "counter graded 4/10 min": "counter, 4 per 10 min",
-                   "counter graded 4/100 min": "counter, 4 per 100 min"}[name]
+            lab = {"none": "No policy", "sequential T1000 c1": "Tests, default", "counter graded 4/10 min": "Counter, 4 per 10 min",
+                   "counter graded 4/100 min": "Counter, 4 per 100 min"}[name]
             cells = [_m(r["leak"][f"{a} range {d}"]) for a in ("NV", "HL") for d in (7, 8, 9)]
             rows.append(f"{key} & {lab} & {_m(r['benign_cost'], 2)} & " + " & ".join(cells) + " \\\\")
     return "\n".join(rows)
@@ -309,7 +321,7 @@ X4_ARMS = ["sequential T1000 c1", "sequential T300 c0", "counter graded 4/10 min
 def x4(RS):
     rows = []
     for shape, pols in RS["X4"]["day"].items():
-        rows.append(f"{shape} & {_m(pols['none']['completion'], 2)} & " + " & ".join(_m(pols[a]["benign_cost"], 2) for a in X4_ARMS) +
+        rows.append(f"{SHAPES[shape]} & {_m(pols['none']['completion'], 2)} & " + " & ".join(_m(pols[a]["benign_cost"], 2) for a in X4_ARMS) +
                     f" & {_m(pols['external baseline']['refused'], 1)} & {_m(pols['sequential T300 c0']['events'], 0)} \\\\")
     return "\n".join(rows)
 
@@ -317,11 +329,15 @@ def x4(RS):
 X5_ARMS = ["none", "sequential T1000 c1", "counter graded 4/10 min", "counter 4/10 min + sequential", "external baseline"]
 
 
-def x5(RS):
+def x5(RS, RV):
+    """The human-like row pools protocol 3's five seeds with the revision's five."""
     rows = []
     for att, pols in RS["X5"].items():
-        rows.append(f"{esc(att)} & " + " & ".join(_m(pols[a]["leak_per_day"]) for a in X5_ARMS) + " & " +
-                    " & ".join(_m(pols[a]["cost_all_users"], 2) for a in ("counter graded 4/10 min", "external baseline")) + " \\\\")
+        if att == RV["day_long"]["attacker"]:
+            leak = [n(RV["day_long"]["policies"][a]["pooled"]["mean"]) for a in X5_ARMS]
+        else:
+            leak = [_m(pols[a]["leak_per_day"]) for a in X5_ARMS]
+        rows.append(f"{ATT[att]} & " + " & ".join(leak) + " & " + " & ".join(_m(pols[a]["cost_all_users"], 2) for a in ("counter graded 4/10 min", "external baseline")) + " \\\\")
     return "\n".join(rows)
 
 
@@ -329,16 +345,17 @@ X7_ARMS = ["none", "sequential T1000 c1", "sequential T300 c0", "counter graded 
            "counter 4/10 min + sequential", "external baseline"]
 
 
-def x7(RS):
-    """The least leakage per row in bold."""
+def x7(RS, RV):
+    """Protocol 3's seven policies and the settings that the revision's calibration selected in addition; the least leakage per row in bold."""
     rows = []
+    extra = [m for m in dict.fromkeys(d["main"] for d in RV["calibration"]["selected"].values()) if any(m in r for r in RV["unseen"].values())]
     for att, pols in RS["X7"].items():
-        best = min(pols[a]["leak"][0] for a in X7_ARMS[1:])
-        cells = []
-        for a in X7_ARMS:
-            v = _m(pols[a]["leak"])
-            cells.append(f"\\textbf{{{v}}}" if a != "none" and round(pols[a]["leak"][0]) == round(best) else v)
-        rows.append(f"{esc(att)} & " + " & ".join(cells) + " \\\\")
+        assert extra == ["counter+01", "quarantine+07"], extra
+        old, new = [pols[a]["leak"][0] for a in X7_ARMS], [RV["unseen"][att][m]["mean"] for m in extra]
+        vals = old[:5] + new[:1] + old[5:] + new[1:]                  # ..., counters (4/10, 160/day, 4/20), counter and tests, quarantines (2/5, 5/5)
+        best = min(vals[1:])
+        cells = [f"\\textbf{{{n(v)}}}" if i and round(v) == round(best) else n(v) for i, v in enumerate(vals)]
+        rows.append(f"{ATT[att]} & " + " & ".join(cells) + " \\\\")
     return "\n".join(rows)
 
 
@@ -346,18 +363,18 @@ def sup_q8(RS):
     """Supplementary table of the exploratory runs: the quarantine on the 10 000-number block through the X4, X5 and X7 cells."""
     S, rows = RS["S"], []
     for shape, r in S["X4_day"].items():
-        rows.append(f"A day of legitimate traffic, {shape} & -- & {ci(r['benign_cost'], 2)} & -- & {_m(r['refused'], 1)} \\\\")
+        rows.append(f"Attack-free day, {SHAPES[shape].lower()} & -- & {ci(r['benign_cost'], 2)} & -- & {_m(r['refused'], 1)} \\\\")
     for mult, r in S["X4_attack"].items():
-        rows.append(f"Pumper on shared blocks for an hour, legitimate rate $\\times${float(mult):g} & {ci(r['leak'])} & {ci(r['extra_harm_all'], 2)} & "
+        rows.append(f"Type NV on shared blocks for one hour, legitimate rate $\\times${float(mult):g} & {ci(r['leak'])} & {ci(r['extra_harm_all'], 2)} & "
                     f"{ci(r['extra_harm_attacked'], 1)} & -- \\\\")
     for att, r in S["X5"].items():
-        rows.append(f"A day: {esc(att)} & {ci(r['leak_per_day'])} & {ci(r['cost_all_users'], 2)} & -- & -- \\\\")
+        rows.append(f"Day-long attack: {ATT[att]} & {ci(r['leak_per_day'])} & {ci(r['cost_all_users'], 2)} & -- & -- \\\\")
     for att, r in S["X7"].items():
-        rows.append(f"Unseen attacker: {esc(att)} & {ci(r['leak'])} & -- & -- & -- \\\\")
+        rows.append(f"Outside the selection: {ATT[att]} & {ci(r['leak'])} & -- & -- & -- \\\\")
     return "\n".join(rows)
 
 
-def review_summary(RS):
+def review_summary(RS, RV=None):
     """Rows of the manuscript's summary of the assumption studies: every number is looked up here, none typed."""
     C, T, B, Q = "counter graded 4/10 min", "sequential T1000 c1", "counter 4/10 min + sequential", "external baseline"
     q9, q8 = RS["X0"]["evaluation"]["9"], RS["X0"]["evaluation"]["8"]
@@ -371,7 +388,8 @@ def review_summary(RS):
         for lab, t in pols[C]["leak"].items():                       # 'NV range 7'
             (cover if int(key) <= int(lab.split()[-1]) else under).append(t[0])
     camp = RS["X4"]["day"]["diurnal with campaigns"]
-    X5 = RS["X5"]; hlday = X5["concentrated, verifies 60 % after 30 s"]
+    X5 = RS["X5"]
+    hlday = {k: v["pooled"]["mean"] for k, v in RV["day_long"]["policies"].items()}
     wide = [X5[a][pol]["leak_per_day"][0] for a in ("spread over 30 blocks, never verifies", "paced to the quota over 30 blocks")
             for pol in X5_ARMS[1:]]
     X6 = RS["X6"]
@@ -386,43 +404,51 @@ def review_summary(RS):
     cf = {round(v[C]["leak"][k][0]) for v in F.values() for k in ("NV", "IV", "HL")}
     assert len(cf) == 1, cf
     X9 = RS["X9"]; nv, day = X9["attack: concentrated_pumper_no_verify"], X9["attack, a day: concentrated_pumper_no_verify"]
+    P9, P8 = (RV["principal"]["settings"][k] for k in ("quarantine 2/5 min, 9-digit prefix", "quarantine 6/5 min, 8-digit prefix"))
+    W = RV["variants"]
+    ev = [W["evaluation"][s] for s in W["chosen"].values()]
+    sums = [sum(e["leaked"][k]["mean"] for k in SHORT) / 4 for e in ev]
+    ccost = [e["cost"]["diurnal with campaigns"]["mean"] for e in ev]
     rows = [
-        ("No external comparison", "The prefix quarantine of \\citet{zaliskyi2026ait}, tuned by the matched comparison's rule",
-         f"Published prefix: {_m(q9['leak']['NV'])} to each pumper at {_m(q9['benign_cost_0.65'], 2)} points; our block: "
-         f"{_m(q8['leak']['NV'])} at {_m(q8['benign_cost_0.65'], 2)}", "Table~\\ref{tab:matched}"),
-        ("Tests with fixed parameters", "Each assumed probability moved; the tests fitted to the traffic",
-         f"Human-like carrier got {n(min(hl))} to {n(max(hl))} through the tests, whatever the setting", "Table~S3"),
-        ("One user model", "Conversion, entry delay, autofill, WhatsApp reach and challenge completion, one at a time",
-         f"Attack-free cost: counter {n(min(cc), 2)} to {n(max(cc), 2)}, default tests {n(min(tc), 2)} to {n(max(tc), 2)}", "Table~S4"),
-        ("One block size", "Keys and pumper ranges of 100,000, 10,000 and 1,000 numbers",
-         f"Counter: {n(min(cover))} to {n(max(cover))} when the key covers the range, {n(min(under))} to {n(max(under))} when it does not",
+        ("No external comparison", "The prefix quarantine of \\citet{zaliskyi2026ait}, tuned by the same rule",
+         f"Published prefix: {n(P9['leaked']['NV']['mean'])} messages to each attack type at {n(P9['benign_cost']['mean'], 2)} points; our block: "
+         f"{n(P8['leaked']['NV']['mean'])} at {n(P8['benign_cost']['mean'], 2)}", "Table~\\ref{tab:matched}"),
+        ("Simplified external baseline", "Rolling windows, distinct recipients, and separate day and night thresholds",
+         f"Mean leakage per attack {n(min(sums))} to {n(max(sums))} messages; cost on a campaign day {n(min(ccost), 2)} to {n(max(ccost), 2)} points",
+         "Table~\\ref{tab:variants}"),
+        ("Fixed parameters of the tests", "Each assumed probability changed in turn; the tests fitted to the traffic",
+         f"The tests leaked {n(min(hl))} to {n(max(hl))} messages to type HL, whatever the setting", "Table~S3"),
+        ("One user model", "Conversion, entry delay, automatic completion, WhatsApp reach, and challenge completion, one at a time",
+         f"Benign cost: counter {n(min(cc), 2)} to {n(max(cc), 2)}, default tests {n(min(tc), 2)} to {n(max(tc), 2)}", "Table~S4"),
+        ("One block size", "Blocks and attacker ranges of 100,000, 10,000, and 1,000 numbers",
+         f"Counter: {n(min(cover))} to {n(max(cover))} messages when the block covers the range, {n(min(under))} to {n(max(under))} when it does not",
          "Table~S5"),
-        ("Stationary traffic", "A diurnal day; two one-hour campaigns at four times the rate",
+        ("Stationary traffic", "A day with high and low hours; two one-hour campaigns at four times the rate",
          f"Cost on the campaign day: tests {_m(camp[T]['benign_cost'], 2)}, counter {_m(camp[C]['benign_cost'], 2)}, "
          f"quarantine {_m(camp[Q]['benign_cost'], 2)}", "Table~S6"),
-        ("Attacks of an hour at most", "Five pumpers for 24 hours",
-         f"Human-like carrier, messages a day: {_m(hlday['none']['leak_per_day'])} with no policy, {_m(hlday[T]['leak_per_day'])} tests, "
-         f"{_m(hlday[C]['leak_per_day'])} counter, {_m(hlday[Q]['leak_per_day'])} quarantine; spread or paced pumpers "
-         f"{n(min(wide))} to {n(max(wide))} through every policy", "Table~\\ref{tab:x5}"),
-        ("A deployment of 200 blocks", "2,000 blocks and 200 requests a minute",
-         f"Never-verifying pumper: counter {_m(X6[C]['leak']['NV'])}, tests {_m(X6[T]['leak']['NV'])}, quarantine {_m(X6[Q]['leak']['NV'])}; "
-         f"costs {_m(X6[C]['benign_cost'], 2)}, {_m(X6[T]['benign_cost'], 2)} and {_m(X6[Q]['benign_cost'], 2)}", "Section~\\ref{sec:x7}"),
-        ("The four selection pumpers", "Eight attackers that took part in no selection",
-         f"The counter, alone or with the tests, leaked least against all eight ({n(min(cb))} to {n(max(cb))})", "Table~\\ref{tab:x7}"),
-        ("Unforgeable attestation", "A device farm with valid app attestation",
-         f"Leaked {_m(att['v2 default']['leak_pct'])}\\% of its requests with caps lifted; {_m(att['v2 default, caps on']['leak_pct'])}\\% with "
-         f"caps on, {_m(att['v2 default, caps on']['first_time_refused_pct'], 1)}\\% of first-time users refused", "Section~\\ref{sec:x8}"),
-        ("Honest exemptions", "A budget of exempt requests against three trust builders",
-         f"Exempt sends to builders on random numbers cut from {_m(tr['trust_building_pumper'][C]['exempt'])} to "
+        ("Attacks of at most one hour", "Five attackers for 24 hours",
+         f"Type HL, messages per day: {n(hlday['none'])} without a policy, {n(hlday[T])} tests, "
+         f"{n(hlday[C])} counter, {n(hlday[Q])} quarantine; spread or rate-limited attackers "
+         f"{n(min(wide))} to {n(max(wide))} under every policy", "Table~\\ref{tab:x5}"),
+        ("A deployment of 200 blocks", "2,000 blocks and 200 requests per minute",
+         f"Type NV: counter {_m(X6[C]['leak']['NV'])}, tests {_m(X6[T]['leak']['NV'])}, quarantine {_m(X6[Q]['leak']['NV'])} messages; "
+         f"costs {_m(X6[C]['benign_cost'], 2)}, {_m(X6[T]['benign_cost'], 2)}, and {_m(X6[Q]['benign_cost'], 2)}", "Section~\\ref{sec:x7}"),
+        ("Four attack types in the selection", "Eight attackers outside every selection",
+         f"The counter, alone or with the tests, leaked {n(min(cb))} to {n(max(cb))} messages", "Table~\\ref{tab:x7}"),
+        ("Attestation cannot be forged", "An attacker with valid app attestation",
+         f"Leaked {_m(att['v2 default']['leak_pct'])}\\% of its requests with source caps disabled; {_m(att['v2 default, caps on']['leak_pct'])}\\% with "
+         f"caps enabled, with {_m(att['v2 default, caps on']['first_time_refused_pct'], 1)}\\% of first-time users refused", "Section~\\ref{sec:x8}"),
+        ("Exemptions are not exploited", "A budget of exempt requests against three trust-building attackers",
+         f"Exempt messages to attackers on random numbers reduced from {_m(tr['trust_building_pumper'][C]['exempt'])} to "
          f"{_m(tr['trust_building_pumper'][b2]['exempt'])} and from {_m(tr['trust_building_long'][C]['exempt'])} to "
          f"{_m(tr['trust_building_long'][b2]['exempt'])}; leakage unchanged ({_m(tr['trust_building_pumper'][b2]['leak'])}, "
          f"{_m(tr['trust_building_long'][b2]['leak'])})", "Section~\\ref{sec:x8}"),
-        ("Faithful vendor callbacks", "Callbacks lost, late or processed out of order",
-         f"Default tests: human-like carrier up to {n(max(v[T]['leak']['HL'][0] for v in F.values()))}, instant verifier up to "
-         f"{n(max(v[T]['leak']['IV'][0] for v in F.values()))}; counter {cf.pop()} under every fault", "Table~S7"),
-        ("The generator's traffic", "Three signatures that \\citet{huh2025ait} report from real logs",
-         f"Same direction, stronger: {n(nv['zero_conversion_prefix_pct'])}, {n(nv['identity_at_most_4_pct'])} and "
-         f"{n(day['prefix_over_30_numbers_pct'])}\\% of attack sends, against 92, 73 and 91\\%", "Table~S8"),
+        ("Reliable vendor callbacks", "Callbacks lost, delayed, or processed out of order",
+         f"Default tests: type HL up to {n(max(v[T]['leak']['HL'][0] for v in F.values()))}, type IV up to "
+         f"{n(max(v[T]['leak']['IV'][0] for v in F.values()))} messages; counter {cf.pop()} under every fault", "Table~S7"),
+        ("Realistic generated traffic", "Three characteristics that \\citet{huh2025ait} report from real logs",
+         f"Same direction, stronger: {n(nv['zero_conversion_prefix_pct'])}, {n(nv['identity_at_most_4_pct'])}, and "
+         f"{n(day['prefix_over_30_numbers_pct'])}\\% of attack messages, against 92, 73, and 91\\%", "Table~S8"),
     ]
     return "\n".join(" & ".join(r) + " \\\\" for r in rows)
 
@@ -435,17 +461,17 @@ def x8_faults(RS):
             cells += [_m(pols[a]["leak"][k]) for k in ("NV", "IV", "HL")] + [_m(pols[a]["events_per_day"], 1)]
         c = pols["counter graded 4/10 min"]
         cells += [_m(c["leak"][k]) for k in ("NV", "IV", "HL")]
-        rows.append(f"{esc(fault)} & " + " & ".join(cells) + " \\\\")
+        rows.append(f"{esc(fault)[0].upper() + esc(fault)[1:]} & " + " & ".join(cells) + " \\\\")
     return "\n".join(rows)
 
 
 X9_LABELS = {"legit: 200 blocks": "Users, concentrated on 200 blocks", "legit: uniform": "Users, spread uniformly",
-             "attack: concentrated_pumper_no_verify": "Pumper, never verifies", "attack: concentrated_pumper_verifies_instantly": "Pumper, verifies within 1\\,s",
-             "attack: concentrated_pumper_verifies_humanlike": "Pumper, verifies 60\\% after 30\\,s",
-             "attack: concentrated_pumper_solves_challenges": "Pumper, buys challenges",
-             "attack: residential_captcha_farm": "CAPTCHA farm, random numbers", "attack: spread over 30 blocks, never verifies": "Pumper over 30 blocks",
-             "attack, a day: concentrated_pumper_no_verify": "Pumper, never verifies, a day",
-             "attack, a day: concentrated_pumper_verifies_humanlike": "Pumper, verifies 60\\%, a day"}
+             "attack: concentrated_pumper_no_verify": "Attacker NV", "attack: concentrated_pumper_verifies_instantly": "Attacker IV",
+             "attack: concentrated_pumper_verifies_humanlike": "Attacker HL",
+             "attack: concentrated_pumper_solves_challenges": "Attacker CB",
+             "attack: residential_captcha_farm": "CAPTCHA farm, random numbers", "attack: spread over 30 blocks, never verifies": "Attacker NV over 30 blocks",
+             "attack, a day: concentrated_pumper_no_verify": "Attacker NV, one day",
+             "attack, a day: concentrated_pumper_verifies_humanlike": "Attacker HL, one day"}
 
 
 def x9(RS):
@@ -459,10 +485,180 @@ def x9(RS):
     return "\n".join(rows)
 
 
-def review_tables(RS, out):
+# ---------------------------------------------------------------- revision studies (2.11.0)
+def cid(v, d=0):
+    """A {mean, lo, hi} summary as 'mean [lo, hi]'."""
+    return f"{n(v['mean'], d)} [{n(v['lo'], d)}, {n(v['hi'], d)}]"
+
+
+SETTINGS = {"sequential T1000 c1": "Tests, $T1000$, $c1$", "sequential T300 c0": "Tests, $T300$, $c0$", "counter graded 4/10 min": "Counter, 4 per 10 min",
+            "counter graded 160/day": "Counter, 160 per day", "quarantine 2/5 min, 9-digit prefix": "Quarantine, 2 per 5 min, prefix", "quarantine 6/5 min, 8-digit prefix": "Quarantine, 6 per 5 min, block"}
+
+
+def setting_label(RV, name):
+    if name in SETTINGS:
+        return SETTINGS[name]
+    d = RV["calibration"]["settings"][name]["description"]
+    if name.startswith("counter"):
+        return "Counter, " + d.split(" sends")[0] + " per " + d.split(" per ")[1].split(",")[0]
+    if name.startswith("quarantine"):
+        return "Quarantine, " + d.split(" sends")[0] + " per " + d.split(" per ")[1].split(" on")[0] + (", block" if "10,000" in d else ", prefix")
+    return "Tests, " + d
+
+
+def principal_table(RV):
+    """The comparison on 50 seeds: six earlier settings and the calibrated ones, by family; marks say at which level the calibration chose it."""
+    P, sel = RV["principal"], RV["calibration"]["selected"]
+    marks = {}
+    for fam, d in sel.items():
+        for lv, name in d.items():
+            marks.setdefault(name, []).append({"main": "main", "strict": "strict"}[lv])
+    ref = RV.get("reference")
+    rows = []
+    if ref:
+        rows.append("No policy & -- & " + " & ".join(n(ref["leaked"][k]["mean"]) for k in SHORT) + f" & {cid(ref['sum'])} & -- & {n(P['none']['challenged_pct']['mean'], 2)} & {n(P['none']['refused_pct']['mean'], 2)} & 0 \\\\")
+    order = {"tests": 0, "counter": 1, "quarantine": 2}
+    for name, v in sorted(P["settings"].items(), key=lambda x: (order[x[1]["family"]], x[1]["sum"]["mean"])):
+        ev = v["events_per_day"]["mean"]
+        rows.append(f"{setting_label(RV, name)} & {', '.join(marks.get(name, ['--']))} & " + " & ".join(n(v["leaked"][k]["mean"]) for k in SHORT)
+                    + f" & {cid(v['sum'])} & {cid(v['benign_cost'], 2)} & {n(v['challenged_pct']['mean'], 2)} & {n(v['refused_pct']['mean'], 2)} & {n(ev, 1) if v['family'] == 'tests' else '--'} \\\\")
+    return "\n".join(rows)
+
+
+V_LABELS = {"as run (fixed window, one threshold, sends)": "Earlier implementation (fixed window, one threshold, messages)", "rolling window": "Rolling window", "distinct recipients": "Distinct recipients",
+            "day and night thresholds": "Day and night thresholds", "rolling window, day and night thresholds": "Rolling window, day and night thresholds"}
+
+
+def variants_table(RV):
+    W, rows = RV["variants"], []
+    for base, name in W["chosen"].items():
+        e = W["evaluation"][name]
+        k = name.rsplit(", ", 1)[1].split("/")[0]
+        assert max(e["leaked"][t]["mean"] for t in SHORT) - min(e["leaked"][t]["mean"] for t in SHORT) < 1.0, name
+        rows.append(f"{V_LABELS[base]} & {k} & {cid(e['leaked']['HL'])} & {cid(e['leaked']['reuses numbers'])} & " + " & ".join(cid(e["cost"][s], 2) for s in ("flat", "diurnal", "diurnal with campaigns"))
+                    + f" & {n(e['refused']['diurnal with campaigns']['mean'], 1)} \\\\")
+    return "\n".join(rows)
+
+
+HARM_ARMS = [("none", "No policy"), ("sequential T1000 c1", "Tests, $T1000$, $c1$"), ("sequential T300 c0", "Tests, $T300$, $c0$"), ("counter graded 4/10 min", "Counter, 4 per 10 min"),
+             ("counter 4/10 min + sequential", "Counter and tests"), ("quarantine 2/5 min, 9-digit prefix", "Quarantine, prefix"), ("quarantine 6/5 min, 8-digit prefix", "Quarantine, block")]
+
+
+WORST = "attacked / first-time / no WhatsApp"
+
+
+def harm_table(RV):
+    """Average against the most affected: an hour under attack (25 seeds, four attack types) and an attack-free campaign day (5 seeds)."""
+    A, C = RV["harm"]["hour: four pumpers"], RV["harm"]["day: campaign day, no attack"]
+    rows = []
+    for key, lab in HARM_ARMS:
+        a, c = A[key], C[key]
+        g = a["groups"][WORST]
+        none = key == "none"
+        rows.append(f"{lab} & {n(a['leaked']['mean'])} & {n(a['all_vs_attack_free']['mean'], 2)} & {n(a['blocks_vs_attack_free']['attacked']['mean_loss'], 1)} & "
+                    f"{cid(g['loss_vs_attack_free'], 1)} & {'--' if none else cid(g['loss_vs_none'], 1)} & {'--' if none else n(c['all_vs_none']['mean'], 2)} & "
+                    f"{'--' if none else n(c['blocks']['blocks_losing_10'], 1)} & {'--' if none else n(c['blocks']['max'], 1)} \\\\")
+    return "\n".join(rows)
+
+
+def groups_table(RV):
+    """Completion by group in the attacked blocks (supplement)."""
+    A = RV["harm"]["hour: four pumpers"]
+    keys = ["attacked / first-time / WhatsApp", WORST, "attacked / returning / WhatsApp", "attacked / returning / no WhatsApp", "other / first-time / WhatsApp", "other / first-time / no WhatsApp"]
+    types = [("hour: concentrated_pumper_no_verify", "NV"), ("hour: concentrated_pumper_verifies_instantly", "IV"), ("hour: concentrated_pumper_verifies_humanlike", "HL"), ("hour: concentrated_pumper_solves_challenges", "CB")]
+    rows = []
+    for key, lab in HARM_ARMS:
+        rows.append(f"{lab} & " + " & ".join(n(A[key]["groups"][g]["completed_pct"], 1) for g in keys) + " & "
+                    + " & ".join(n(RV["harm"][t][key]["groups"][WORST]["completed_pct"], 1) for t, _ in types) + " \\\\")
+    return "\n".join(rows)
+
+
+def _describe(d):
+    """A calibrated setting's description in LaTeX."""
+    d = d.replace("p_l", "$p_\\ell$").replace("p_a", "$p_a$").replace("q_l", "$q_\\ell$").replace("q_a", "$q_a$").replace("T ", "$T$ ", 1).replace(" c ", " $c$ ", 1)
+    return d.replace("sends", "messages").replace(" s,", "\\,s,").replace("held", "for", 1) if d.startswith("$T$") else d.replace("sends", "messages")
+
+
+def finalists_table(RV):
+    """The finalists of each family on all tuning seeds."""
+    C, rows = RV["calibration"], []
+    for fam in ("tests", "counter", "quarantine"):
+        for name in sorted(C["finalists"][fam], key=lambda m: C["settings"][m]["confirmed"]["sum"]):
+            v = C["settings"][name]["confirmed"]
+            lv = ", ".join(k for k, m in C["selected"][fam].items() if m == name) or "--"
+            d = {"sequential T300 c0": "$T$ 300, $c$ 0, $p_\\ell$ 0.8, $p_a$ 0.1, fast below 5\\,s, $q_\\ell$ 0.2, $q_a$ 0.9, verdict for 1 h", "sequential T1000 c1": "$T$ 1000, $c$ 1",
+                 "counter graded 4/10 min": "4 messages per 10 min, graded", "quarantine 6/5 min, 8-digit prefix": "6 messages per 5 min on 10,000 numbers, for 24 h",
+                 "quarantine 2/5 min, 9-digit prefix": "2 messages per 5 min on 1,000 numbers, for 24 h"}.get(name) or _describe(C["settings"][name]["description"])
+            leak = list(v["leak"].values())
+            rows.append(f"{fam.capitalize()} & {d.replace(', held ', ', for ')} & {n(v['cost'], 2)} & " + " & ".join(n(x) for x in leak) + f" & {n(v['sum'])} & {lv} \\\\")
+    return "\n".join(rows)
+
+
+def cost_table(CO):
+    """What a policy avoids and costs per day, and the share of attack days at which it pays, in three price scenarios."""
+    lab = {"tests": "Tests, $T1000$, $c1$", "counter": "Counter, 4 per 10 min", "quarantine, prefix": "Quarantine, prefix", "quarantine, block": "Quarantine, block"}
+    rows = []
+    for k, r in CO["policies"].items():
+        be = [r["break_even"][x] for x in ("0.05|20.0|100.0", "0.1949|5.0|100.0", "0.3|1.0|10.0")]
+        pos = lambda v: n(max(v, 0))                                                   # noqa: E731
+        rows.append(f"{lab[k]} & {n(r['avoided_messages'])} & {n(r['lost_completions_ordinary_day'])} & {n(r['lost_completions_campaign_day'])} & {pos(r['extra_challenges'])} & "
+                    f"{pos(r['extra_challenges_campaign_day'])} & {pos(r['extra_other_channel_campaign_day'])} & {be[0]:.1f} & {be[1]:.1f} & {be[2]:.2f} \\\\")
+    return "\n".join(rows)
+
+
+def lab_tables(LM, out):
+    ms = lambda d, k=1: f"{d['p50']:.{k}f} & {d['p95']:.{k}f}"                                                # noqa: E731
+    labs = {"none": "No policy", "sequential tests": "Sequential tests", "counter": "Counter", "counter and tests": "Counter and tests", "quarantine": "Quarantine"}
+    rows = [f"{labs[r['policy']]} & {ms(r['request_ms'], 2)} & {ms(r['receipt_ms'], 2)} & {ms(r['code_entry_ms'], 2)} & {r['round_trips']:.1f} & {r['commands']:.0f} \\\\" for r in LM["overhead"]]
+    (out / "lab_overhead.tex").write_text("\n".join(rows) + "\n")
+    rows = []
+    for c in sorted({r["concurrency"] for r in LM["throughput"]}):
+        cells = []
+        for w in sorted({r["workers"] for r in LM["throughput"]}):
+            r = next(x for x in LM["throughput"] if x["workers"] == w and x["concurrency"] == c)
+            cells.append(f"{r['throughput_rps']:.0f} & {r['sent_p50']:.0f} & {r['sent_p95']:.0f}")
+        rows.append(f"{c} & " + " & ".join(cells) + " \\\\")
+    (out / "lab_throughput.tex").write_text("\n".join(rows) + "\n")
+    names = {"counter": "Counter, atomic reservation", "counter, read, then write (control)": "Counter, separate read and write (control)", "quarantine": "Quarantine", "hourly budget": "Hourly budget"}
+    rows = [f"{names[k]} & {r['limit']} & {r['rounds']} & {r['attempts_per_round']} & {r['max_sent']} & {r['rounds_over_limit']} \\\\" for k, r in LM["concurrency"].items()]
+    (out / "lab_concurrency.tex").write_text("\n".join(rows) + "\n")
+    rows = [f"{'Delayed to a minimum' if r['mode'].startswith('padded') else 'Early reply (prototype)'} & {n(r['floor_ms'])} & {n(r['send_p50'])} & {n(r['send_p95'])} & {n(r['refusal_p50'])} & {n(r['refusal_p95'])} & "
+            f"{100 * r['sends_more_than_50ms_late']:.1f} & {100 * r['observer_accuracy_held_out']:.0f} ({100 * r['observer_accuracy_range'][0]:.0f}--{100 * r['observer_accuracy_range'][1]:.0f}) & {r['throughput_rps']:.0f} \\\\" for r in LM["timing"]]
+    (out / "lab_timing.tex").write_text("\n".join(rows) + "\n")
+
+
+def loo_table(RV):
+    rows = []
+    for fam, d in RV["calibration"]["leave_one_out"].items():
+        for a, v in d.items():
+            rows.append(f"{fam.capitalize()} & {a} & {setting_label(RV, v['setting'])} & {n(v['leaks_to_left_out'])} & {n(v['with_all_leaks'])} \\\\")
+    return "\n".join(rows)
+
+
+CONV_ORDER = ["quarantine+07", "quarantine 6/5 min, 8-digit prefix", "quarantine 2/5 min, 9-digit prefix", "counter+01", "counter graded 4/10 min",
+              "counter graded 160/day", "sequential T300 c0", "sequential T1000 c1"]         # the columns of the supplement's table
+
+
+def convergence_table(RV):
+    k = RV["principal"]["convergence"]
+    assert sorted(CONV_ORDER) == sorted(k["order"])
+    return "\n".join(f"{x} & " + " & ".join(n(k["half_width_pct"][m][str(x)], 1) for m in CONV_ORDER) + " \\\\" for x in k["n"])
+
+
+def revision_tables(RV, out):
+    (out / "principal.tex").write_text(principal_table(RV) + "\n")
+    (out / "variants.tex").write_text(variants_table(RV) + "\n")
+    (out / "harm.tex").write_text(harm_table(RV) + "\n")
+    (out / "groups.tex").write_text(groups_table(RV) + "\n")
+    (out / "finalists.tex").write_text(finalists_table(RV) + "\n")
+    (out / "loo.tex").write_text(loo_table(RV) + "\n")
+    (out / "convergence.tex").write_text(convergence_table(RV) + "\n")
+
+
+def review_tables(RS, out, RV):
     for name, f in (("matched_external", matched_external), ("x1", x1), ("x2", x2), ("x3", x3), ("x4", x4), ("x5", x5),
                     ("x7", x7), ("x8_faults", x8_faults), ("x9", x9), ("review_summary", review_summary), ("sup_q8", sup_q8)):
-        (out / f"{name}.tex").write_text(f(RS) + "\n")
+        (out / f"{name}.tex").write_text((f(RS, RV) if f in (review_summary, x5, x7) else f(RS)) + "\n")
 
 
 def main():
@@ -484,7 +680,13 @@ def main():
     (out / "attacked_a.tex").write_text(ra + "\n")
     (out / "attacked_b.tex").write_text(rb + "\n")
     if (res / "review_studies.json").exists():
-        review_tables(json.loads((res / "review_studies.json").read_text()), out)
+        RV = json.loads((res / "revision_studies.json").read_text())
+        review_tables(json.loads((res / "review_studies.json").read_text()), out, RV)
+        revision_tables(RV, out)
+        if (res / "cost_scenarios.json").exists():
+            (out / "cost.tex").write_text(cost_table(json.loads((res / "cost_scenarios.json").read_text())) + "\n")
+    if (res / "lab_measurements.json").exists():
+        lab_tables(json.loads((res / "lab_measurements.json").read_text()), out)
     (res / "design_table.md").write_text(design_table(E))
     (res / "figure1_key.md").write_text(figure1_key(E, res / "evaluation_runs.jsonl.gz"))
     print(f"wrote {out}/*.tex and {res}/design_table.md (attacked-block users per run: {users:.1f})")

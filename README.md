@@ -371,6 +371,21 @@ intervals describe the generator's variability, not uncertainty about real traff
 `scripts/run_review_supplement.py` (exploratory, written after X0's result) runs the block quarantine
 through X4, X5 and X7 (`results/review_supplement_runs.jsonl.gz`).
 
+## Revision studies (2.11.0)
+
+Under `config/revision_protocol.json`, committed before its 4 938 runs; full tables in `results/revision_studies.md`.
+
+| Study | What it found |
+|---|---|
+| V1 equivalent calibration | 33 settings per family, same seeds, traffic, attacks and rule. Best tests 356 messages (sum of four attack types), best counter 63, best quarantine 62, at 0.35, 0.36 and 0.06 points of completion on stationary traffic |
+| V2 fifty seeds | Default tests 667 [615, 716], counter 4 per 10 min 122 [121, 123]; five of seven neighbouring pairs keep their order in every subset of ten seeds, two are not separated by 50 |
+| V3 options of the published quarantine | Rolling windows and day/night thresholds cut its cost on a campaign day from 2.49 to 0.04-0.48 points; it still leaks at least 2.5 times as much as the counter and still closes an attacked prefix to everyone |
+| V4 who bears the harm | Averages of at most one point hide 21 to 65 points lost by first-time users without WhatsApp in an attacked block |
+| V5 day-long attack | Ten seeds: 47 429 messages a day with no policy, 19 449 tests, 2 489 counter, 100 quarantine |
+
+`results/lab_measurements.md` has the laboratory measurements (overhead, throughput, concurrent use, killed processes, timing,
+hashed keys) and `results/cost_scenarios.md` the illustrative cost scenarios.
+
 ## Status and artifact availability
 
 **What this is.** A design, a working implementation with real vendor adapters, and a
@@ -385,7 +400,8 @@ did). Release 2.9.1 changes comments, documentation and the manuscript only: it 
 baseline (the prefix quarantine of Zaliskyi and Odarchenko, 2026), a device farm with valid app
 attestation, lost, late and reordered vendor callbacks and a per-send log, all off by default, and the
 ten post-decision studies of `config/review_protocol.json` (`results/review_studies.md`); every earlier
-spec hash is unchanged and recorded runs replay identically (`results/reproduction_check_2_10.md`).
+spec hash is unchanged and recorded runs replay identically (`results/reproduction_check_2_10.md`). Release 2.11.0 adds the
+revision studies above under the same rule (`results/reproduction_check_2_11.md`).
 
 **What it is not.** No production data was used. No anonymised logs of real OTP
 traffic were available, and no live call to any vendor has been made
@@ -396,7 +412,7 @@ The biggest single improvement available is to replay real logs through
 `scripts/replay_logs.py` under the schema in `docs/replay_schema.md`; that requires the
 approvals listed in `docs/privacy_and_ethics.md`.
 
-**Testing.** `make test` runs 462 tests (`results/test_report.txt`): unit tests of every
+**Testing.** `make test` runs 476 tests (`results/test_report.txt`): unit tests of every
 step, the state machine's interleavings and crash points on the in-memory store and on
 fakeredis, simulator invariants, and the App Attest enrolment verifier against
 synthetic certificate chains. `tests/integration/test_real_redis.py` repeats the concurrency,

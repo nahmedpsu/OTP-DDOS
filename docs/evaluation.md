@@ -136,6 +136,17 @@ quoted here and in the README has a row in `results/headline_numbers.md`.
     operating points and held-out attack rates and pools; outside the protocol's ranges
     nothing is claimed.
 
+## What changed after the first review at Future Internet (2.11.0)
+
+Reviewer 1 asked for a comparison under equivalent calibration, a justification of the simplified external baseline, more
+seeds or a convergence analysis, the distribution of the harm over blocks and groups, laboratory measurements, and cost
+scenarios. `config/revision_protocol.json` (committed before its runs, with every earlier result known) fixes the
+calibration procedure, the seeds (9000-9409, never used before) and the rule; `scripts/run_revision_studies.py` runs it and
+`scripts/analyse_revision_studies.py` writes `results/revision_studies.{json,md}`. Day-long runs were made under PyPy;
+`results/revision_interpreter_check.md` replays 30 runs under the other interpreter with identical fields. Three small sets of
+reference runs were added after the results were seen (`scripts/run_revision_reference.py`). `scripts/lab_measurements.py`
+measures the implementation on a real Redis.
+
 ## What changed after the editorial decision (2.10.0)
 
 The manuscript was rejected by IEEE OJ-COMS. The editor and three reviewers asked for: an

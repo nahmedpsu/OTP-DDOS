@@ -17,6 +17,24 @@ identical fields (`results/reproduction_check_2_11.md`).
 - **Faster in-memory runs** (`store.py`, `reputation.py`, `services.py`): fewer copies and repeated look-ups, same
   answers; a day-long run takes about a third less time. The simulator no longer needs numpy or scipy, so runs can be made
   on PyPy (`scripts/sim_worker.py`).
+- **Results of the fourth protocol.** 4 938 runs (`results/revision_studies_runs.jsonl.gz`, `revision_selection.json`,
+  `revision_studies_specs.json`), summarised in `results/revision_studies.{json,md}`. Calibrated alike, the sequential tests
+  leaked 356 messages over the four attack types and the counter 63 at about 0.35 points of completion (50 seeds); the
+  published quarantine's omitted options lower its cost on a campaign day from 2.49 to 0.04-0.48 points and change its
+  leakage little; averages hide a loss of 21 to 65 points for first-time users without WhatsApp in an attacked block. 30 runs
+  replayed under the other interpreter are identical (`results/revision_interpreter_check.md`).
+- **Reference runs outside the protocol** (`scripts/run_revision_reference.py`, written after its results were seen): the four
+  attacks with no policy on the evaluation seeds, the day/night quarantines attacked at noon, and the campaign day for the two
+  settings the calibration added.
+- **Laboratory measurements** (`scripts/lab_measurements.py`, `results/lab_measurements.{json,md}`): processing time per
+  policy, throughput and latency, limits under concurrent processes, 300 killed processes, response times as a side channel
+  with a prototype of an early reply (`scripts/lab_early_reply.py`), and keyed hashes in place of identifiers.
+- **Cost scenarios** (`scripts/cost_scenarios.py`, `results/cost_scenarios.{json,md}`): illustrative, over ranges of prices.
+- **Manuscript revised for Future Internet** after two reviews: every section rewritten in plainer and more formal language,
+  a table of terms, notes under the tables, new Sections 4.5, 4.6, 5.3.2, 5.5, 5.6 and 7.2, findings and proposals separated,
+  the author's new drawings as Figures 1 and 2, legends that no longer cover measured points, and corrections to statements
+  about earlier work and to the reference list. The first eight digits that define a block are those of the international
+  number; the text said national. `paper/revision_fi/` builds the highlighted versions.
 
 ## 2.10.0 (2026-11-25)
 

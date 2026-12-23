@@ -1,0 +1,459 @@
+{
+ "overhead": [
+  {
+   "policy": "none",
+   "store": "RedisStore",
+   "n": 4500,
+   "not_sent": 0,
+   "request_ms": {
+    "p50": 10.576750999462092,
+    "p95": 17.218954451072936,
+    "p99": 21.243933149980897
+   },
+   "receipt_ms": {
+    "p50": 1.7072584996640217,
+    "p95": 3.838042600727933,
+    "p99": 6.0408440098217415
+   },
+   "code_entry_ms": {
+    "p50": 2.444800500597921,
+    "p95": 6.0129908995804735,
+    "p99": 8.029578691548533
+   },
+   "round_trips": 87.33333333333333,
+   "commands": 394.2973333333333,
+   "memory_mb": 8.676650666666667
+  },
+  {
+   "policy": "sequential tests",
+   "store": "RedisStore",
+   "n": 4500,
+   "not_sent": 0,
+   "request_ms": {
+    "p50": 9.051520999491913,
+    "p95": 15.340435450434597,
+    "p99": 19.829842200397266
+   },
+   "receipt_ms": {
+    "p50": 1.5828084988243063,
+    "p95": 2.961454499654793,
+    "p99": 4.979236659928576
+   },
+   "code_entry_ms": {
+    "p50": 2.187762000176008,
+    "p95": 4.962868850816454,
+    "p99": 7.199439989908575
+   },
+   "round_trips": 87.33333333333333,
+   "commands": 394.2973333333333,
+   "memory_mb": 8.67324
+  },
+  {
+   "policy": "counter",
+   "store": "RedisStore",
+   "n": 4500,
+   "not_sent": 0,
+   "request_ms": {
+    "p50": 10.042274499937776,
+    "p95": 17.587056599404608,
+    "p99": 22.34645397915302
+   },
+   "receipt_ms": {
+    "p50": 1.6409660001954762,
+    "p95": 3.854119549123425,
+    "p99": 6.385651519176484
+   },
+   "code_entry_ms": {
+    "p50": 2.3160939999797847,
+    "p95": 5.837438549315267,
+    "p99": 8.323650410620758
+   },
+   "round_trips": 89.33333333333333,
+   "commands": 399.29777777777775,
+   "memory_mb": 9.348648
+  },
+  {
+   "policy": "counter and tests",
+   "store": "RedisStore",
+   "n": 4500,
+   "not_sent": 0,
+   "request_ms": {
+    "p50": 9.89286100048048,
+    "p95": 17.183515149645245,
+    "p99": 20.82495521985038
+   },
+   "receipt_ms": {
+    "p50": 1.6096199988169246,
+    "p95": 3.5214916502809506,
+    "p99": 6.072516069707494
+   },
+   "code_entry_ms": {
+    "p50": 2.2522404997289414,
+    "p95": 6.057537050492106,
+    "p99": 7.602321659651352
+   },
+   "round_trips": 89.33333333333333,
+   "commands": 399.2973333333333,
+   "memory_mb": 9.345664000000001
+  },
+  {
+   "policy": "quarantine",
+   "store": "RedisStore",
+   "n": 4500,
+   "not_sent": 0,
+   "request_ms": {
+    "p50": 10.447790000398527,
+    "p95": 17.508689550231793,
+    "p99": 21.636864579286343
+   },
+   "receipt_ms": {
+    "p50": 1.6732635003791074,
+    "p95": 3.7172401503084993,
+    "p99": 5.8806370584534315
+   },
+   "code_entry_ms": {
+    "p50": 2.3908530001790496,
+    "p95": 5.758764749589319,
+    "p99": 7.602173669547492
+   },
+   "round_trips": 90.33333333333333,
+   "commands": 399.2973333333333,
+   "memory_mb": 9.349154666666667
+  }
+ ],
+ "machine": {
+  "cpus": 2,
+  "python": "3.13.18",
+  "redis": "7.0.15",
+  "quick": false
+ },
+ "throughput": [
+  {
+   "workers": 1,
+   "concurrency": 1,
+   "requests": 2000,
+   "throughput_rps": 73.14074218342255,
+   "sent_p50": 18.52840749961615,
+   "sent_p95": 28.237688999979582,
+   "sent_p99": 33.91467830015245,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 1,
+   "concurrency": 4,
+   "requests": 2000,
+   "throughput_rps": 74.51691592049204,
+   "sent_p50": 86.79747899986978,
+   "sent_p95": 111.27768049982478,
+   "sent_p99": 122.85853384928491,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 1,
+   "concurrency": 16,
+   "requests": 2000,
+   "throughput_rps": 71.99868123471731,
+   "sent_p50": 367.55625499972666,
+   "sent_p95": 434.9811612501071,
+   "sent_p99": 461.97042230051017,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 1,
+   "concurrency": 64,
+   "requests": 2000,
+   "throughput_rps": 76.00108904483616,
+   "sent_p50": 1196.1777315009385,
+   "sent_p95": 1456.3155987507344,
+   "sent_p99": 1526.6061573000115,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 2,
+   "concurrency": 1,
+   "requests": 2000,
+   "throughput_rps": 77.26616078101029,
+   "sent_p50": 17.544890500175825,
+   "sent_p95": 25.354915249408805,
+   "sent_p99": 29.69229604905195,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 2,
+   "concurrency": 4,
+   "requests": 2000,
+   "throughput_rps": 129.94699068837014,
+   "sent_p50": 44.82593450029526,
+   "sent_p95": 77.37558349799656,
+   "sent_p99": 92.53121484944133,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 2,
+   "concurrency": 16,
+   "requests": 2000,
+   "throughput_rps": 171.18660196927925,
+   "sent_p50": 134.34500149924133,
+   "sent_p95": 287.14599775048555,
+   "sent_p99": 316.70847740006155,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 2,
+   "concurrency": 64,
+   "requests": 2000,
+   "throughput_rps": 200.56910152781845,
+   "sent_p50": 483.52910299945506,
+   "sent_p95": 620.9359422509806,
+   "sent_p99": 706.8204614983191,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 4,
+   "concurrency": 1,
+   "requests": 2000,
+   "throughput_rps": 79.21301081310064,
+   "sent_p50": 15.963639501933358,
+   "sent_p95": 27.55202500247833,
+   "sent_p99": 35.07482884870118,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 4,
+   "concurrency": 4,
+   "requests": 2000,
+   "throughput_rps": 171.05081985592446,
+   "sent_p50": 34.43468200021016,
+   "sent_p95": 55.581517750397325,
+   "sent_p99": 68.8590287027183,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 4,
+   "concurrency": 16,
+   "requests": 2000,
+   "throughput_rps": 204.8777636845629,
+   "sent_p50": 121.29729700245662,
+   "sent_p95": 159.88305275004677,
+   "sent_p99": 184.5788245982477,
+   "errors": 0,
+   "outcomes": 5
+  },
+  {
+   "workers": 4,
+   "concurrency": 64,
+   "requests": 2000,
+   "throughput_rps": 191.73798271458386,
+   "sent_p50": 509.0909324990207,
+   "sent_p95": 652.1419762511869,
+   "sent_p99": 733.9092689999235,
+   "errors": 0,
+   "outcomes": 5
+  }
+ ],
+ "concurrency": {
+  "counter": {
+   "limit": 4,
+   "rounds": 200,
+   "processes": 8,
+   "attempts_per_round": 48,
+   "max_sent": 4,
+   "mean_sent": 4,
+   "rounds_over_limit": 0
+  },
+  "counter, read, then write (control)": {
+   "limit": 4,
+   "rounds": 200,
+   "processes": 8,
+   "attempts_per_round": 48,
+   "max_sent": 9,
+   "mean_sent": 5.505,
+   "rounds_over_limit": 169
+  },
+  "quarantine": {
+   "limit": 2,
+   "rounds": 200,
+   "processes": 8,
+   "attempts_per_round": 48,
+   "max_sent": 2,
+   "mean_sent": 2,
+   "rounds_over_limit": 0
+  },
+  "hourly budget": {
+   "limit": 200,
+   "rounds": 20,
+   "processes": 8,
+   "attempts_per_round": 480,
+   "max_sent": 200,
+   "mean_sent": 200,
+   "rounds_over_limit": 0
+  }
+ },
+ "crash": {
+  "kills": 300,
+  "sends_handed_to_vendor": 3966,
+  "duplicate_hand_overs": 0,
+  "audit_records": 3992,
+  "budget_units_reserved": 3997,
+  "budget_units_without_audit_record": 5,
+  "audit_records_without_code_entry": 23,
+  "code_entries_never_handed_over": 3,
+  "transitions_interrupted": 15,
+  "effect_batches_replayed": 12,
+  "outcomes_applied_twice": 0,
+  "outcomes_missing_after_recovery": 1,
+  "of_these_never_handed_over": 1,
+  "hand_overs_without_record": 0
+ },
+ "timing": [
+  {
+   "mode": "padded reply",
+   "floor_ms": 400,
+   "requests": 1200,
+   "concurrency": 32,
+   "workers": 4,
+   "send_p50": 403.8203863334881,
+   "send_p95": 1099.4077409997178,
+   "refusal_p50": 403.3193966655138,
+   "refusal_p95": 406.1680683339849,
+   "sends_more_than_50ms_late": 0.22700691121743755,
+   "observer_accuracy_held_out": 0.6230764084035862,
+   "throughput_rps": 62.29025266810709,
+   "runs": 3,
+   "observer_accuracy_range": [
+    0.6113675899906329,
+    0.6383647798742138
+   ]
+  },
+  {
+   "mode": "padded reply",
+   "floor_ms": 1000,
+   "requests": 1200,
+   "concurrency": 32,
+   "workers": 4,
+   "send_p50": 1003.7134933336347,
+   "send_p95": 1070.5985620326828,
+   "refusal_p50": 1003.587083000942,
+   "refusal_p95": 1006.3987486001375,
+   "sends_more_than_50ms_late": 0.05635300372142477,
+   "observer_accuracy_held_out": 0.5366207234934653,
+   "throughput_rps": 30.464739420366076,
+   "runs": 3,
+   "observer_accuracy_range": [
+    0.5204402515723271,
+    0.5605513180784156
+   ]
+  },
+  {
+   "mode": "padded reply",
+   "floor_ms": 2500,
+   "requests": 1200,
+   "concurrency": 32,
+   "workers": 4,
+   "send_p50": 2503.6899439995373,
+   "send_p95": 2507.668319033595,
+   "refusal_p50": 2503.5835286665438,
+   "refusal_p95": 2506.9556472005693,
+   "sends_more_than_50ms_late": 0.007974481658692184,
+   "observer_accuracy_held_out": 0.5221017886614033,
+   "throughput_rps": 12.570524733305495,
+   "runs": 3,
+   "observer_accuracy_range": [
+    0.5016057808109193,
+    0.5522213301217718
+   ]
+  },
+  {
+   "mode": "early reply (prototype)",
+   "floor_ms": 400,
+   "requests": 1200,
+   "concurrency": 32,
+   "workers": 4,
+   "send_p50": 402.87099566558027,
+   "send_p95": 405.752260333126,
+   "refusal_p50": 402.8426860010465,
+   "refusal_p95": 405.18543686703197,
+   "sends_more_than_50ms_late": 0.001063264221158958,
+   "observer_accuracy_held_out": 0.4987176056023908,
+   "throughput_rps": 77.18492276311126,
+   "runs": 3,
+   "observer_accuracy_range": [
+    0.4744078683259735,
+    0.5162919844774522
+   ]
+  }
+ ],
+ "pseudonyms": {
+  "requests": 2000,
+  "different_decisions": 0,
+  "distinct_outcomes": 4,
+  "keys_with_a_number_in_clear": 0,
+  "keys": 14670,
+  "contents_with_a_number_in_clear": {
+   "numseq": 4008,
+   "numpfx": 120,
+   "smslog": 48,
+   "rep": 1
+  },
+  "overhead": [
+   {
+    "policy": "counter and tests",
+    "store": "PseudonymStore",
+    "n": 1998,
+    "not_sent": 0,
+    "request_ms": {
+     "p50": 16.38888500019675,
+     "p95": 26.323600150317365,
+     "p99": 32.25524937752198
+    },
+    "receipt_ms": {
+     "p50": 2.356286002395791,
+     "p95": 6.115117100125648,
+     "p99": 8.559599889849773
+    },
+    "code_entry_ms": {
+     "p50": 4.18684750002285,
+     "p95": 8.52788820011483,
+     "p99": 11.026094298867983
+    },
+    "round_trips": 89.33333333333333,
+    "commands": 399.2477477477477,
+    "memory_mb": 4.994352
+   },
+   {
+    "policy": "counter and tests",
+    "store": "RedisStore",
+    "n": 1998,
+    "not_sent": 0,
+    "request_ms": {
+     "p50": 13.654097499966156,
+     "p95": 22.98768979926536,
+     "p99": 27.728141849656822
+    },
+    "receipt_ms": {
+     "p50": 2.0081204984307988,
+     "p95": 5.940136149729373,
+     "p99": 8.287913599997408
+    },
+    "code_entry_ms": {
+     "p50": 3.4361199996055802,
+     "p95": 8.235123450140238,
+     "p99": 10.680026110276232
+    },
+    "round_trips": 89.33333333333333,
+    "commands": 399.2477477477477,
+    "memory_mb": 4.8915733333333336
+   }
+  ]
+ }
+}
