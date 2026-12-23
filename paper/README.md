@@ -3,8 +3,8 @@
 `main.tex` is the manuscript in the MDPI template (`Definitions/mdpi.cls`, journal option `futureinternet`; the
 template files of `MDPI_template_ACS` are in `Definitions/`): the version revised after the first review at Future Internet,
 24 pages in submission layout, 10 tables, 5 figures, references in the MDPI style (`Definitions/mdpi.bst`, numbered in
-order of appearance). `supplement.tex` is its supplementary material (17 pages, two columns on `elsarticle.cls`, the
-article's reference style; Sections S1-S11, Tables S1-S23, Figures S1-S4, Algorithms S1-S3). The article points to the
+order of appearance). `supplement.tex` is its supplementary material (7 pages, two columns on `elsarticle.cls`, the
+article's reference style; Sections S1-S9, Tables S1-S16, Figure S1). The article points to the
 supplement by those numbers, written out by hand, and the supplement points to the article in the same way, so renumbering
 one means updating the other. Lines in `main.tex` that begin with `%%REV` name the reviewer comment that the next passage
 answers; `revision_fi/make_highlight.py` turns them into margin tags. `revision_fi/make_highlight_docx.py`
@@ -22,8 +22,8 @@ Ghostscript (`Definitions/logo-mdpi-eps-converted-to.pdf` is kept so that a buil
 
 Figures in the article: Figure 1 `fig1_path_revised.png` and Figure 2 `fig2_steps_revised.png` (the author's drawings),
 Figure 3 `fig13_calibration`, Figure 4 `fig16_limits`, Figure 5 `fig15_harm`. In the supplement: Figure S1
-`fig12_architecture.png`, Figure S2 `fig7c_security60`, Figure S3 `fig7b_security20`, Figure S4 `fig14_convergence`, Algorithms S1-S3
-`alg1_v1_body.tex`, `alg2_v2_body.tex`, `alg3_sim_body.tex`. The earlier drawings (`fig8_defense_path.png`,
+`fig14_convergence`. No longer included, but kept here: `fig12_architecture.png`, `fig7b_security20`, `fig7c_security60` and the
+algorithms `alg1_v1_body.tex`, `alg2_v2_body.tex`, `alg3_sim_body.tex`. The earlier drawings (`fig8_defense_path.png`,
 `fig10_steps.png`, `fig9_threat_model.png`, `fig11_method.png`) are no longer used. The table below keeps the numbering of
 revision 8; figures 13 to 15 read `results/revision_studies.json`.
 

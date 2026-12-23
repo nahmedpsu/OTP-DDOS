@@ -35,12 +35,17 @@ identical fields (`results/reproduction_check_2_11.md`).
   the author's new drawings as Figures 1 and 2, legends that no longer cover measured points, and corrections to statements
   about earlier work and to the reference list. The first eight digits that define a block are those of the international
   number; the text said national. `paper/revision_fi/` builds the highlighted versions.
-- **Manuscript shortened from 32 to 24 pages** (paper only; no result changes). Moved to the supplement (now 17 pages): the
+- **Manuscript shortened from 32 to 24 pages** (paper only; no result changes). Moved to the supplement: the
   attacker's resources, the status of each piece of evidence, the claims on held-out workloads, the ten-seed study of shared
   blocks, the eight attackers outside the selection, the convergence figure, the leakage estimates and the details of the
   secondary assumption studies. The two boundary figures are the panels of one (`fig16_limits`), the laboratory set-up joins its
   results, and the method, discussion, introduction and related work are shorter. The Word file uses the journal's type size
   and spacing.
+- **Supplement condensed to 7 pages** (paper only; no result changes). One table of the pipeline's steps, settings and removed
+  weaknesses replaces the three algorithms, the architecture figure and the walk-through. Results that the article or the
+  recorded files already give are no longer repeated: the full design table (`results/design_table.md`), the ten-seed matched
+  comparison (`results/evaluation.md`), the tables on traffic patterns, callbacks, the generator and the quarantine on blocks
+  (`results/review_studies.md`), and the convergence table (`results/revision_studies.md`; the figure stays).
 
 ## 2.10.0 (2026-11-25)
 

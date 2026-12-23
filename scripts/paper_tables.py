@@ -425,30 +425,30 @@ def review_summary(RS, RV=None):
          "Table~S9"),
         ("Stationary traffic", "A day with high and low hours; two one-hour campaigns at four times the rate",
          f"Cost on the campaign day: tests {_m(camp[T]['benign_cost'], 2)}, counter {_m(camp[C]['benign_cost'], 2)}, "
-         f"quarantine {_m(camp[Q]['benign_cost'], 2)}", "Table~S10"),
+         f"quarantine {_m(camp[Q]['benign_cost'], 2)}", "Section~S6.4"),
         ("Attacks of at most one hour", "Five attackers for 24 hours",
          f"Type HL, messages per day: {n(hlday['none'])} without a policy, {n(hlday[T])} tests, "
          f"{n(hlday[C])} counter, {n(hlday[Q])} quarantine; spread or rate-limited attackers "
          f"{n(min(wide))} to {n(max(wide))} under every policy", "Table~\\ref{tab:x5}"),
         ("A deployment of 200 blocks", "2,000 blocks and 200 requests per minute",
          f"Type NV: counter {_m(X6[C]['leak']['NV'])}, tests {_m(X6[T]['leak']['NV'])}, quarantine {_m(X6[Q]['leak']['NV'])} messages; "
-         f"costs {_m(X6[C]['benign_cost'], 2)}, {_m(X6[T]['benign_cost'], 2)}, and {_m(X6[Q]['benign_cost'], 2)}", "Section~S7.6"),
+         f"costs {_m(X6[C]['benign_cost'], 2)}, {_m(X6[T]['benign_cost'], 2)}, and {_m(X6[Q]['benign_cost'], 2)}", "Section~S6.6"),
         ("Four attack types in the selection", "Eight attackers outside every selection",
-         f"The counter, alone or with the tests, leaked {n(min(cb))} to {n(max(cb))} messages", "Table~S11"),
+         f"The counter, alone or with the tests, leaked {n(min(cb))} to {n(max(cb))} messages", "Table~S10"),
         ("Attestation cannot be forged", "An attacker with valid app attestation",
          f"Leaked {_m(att['v2 default']['leak_pct'])}\\% of its requests with source caps disabled; {_m(att['v2 default, caps on']['leak_pct'])}\\% with "
-         f"caps enabled, with {_m(att['v2 default, caps on']['first_time_refused_pct'], 1)}\\% of first-time users refused", "Section~S7.7"),
+         f"caps enabled, with {_m(att['v2 default, caps on']['first_time_refused_pct'], 1)}\\% of first-time users refused", "Section~S6.7"),
         ("Exemptions are not exploited", "A budget of exempt requests against three trust-building attackers",
          f"Exempt messages to attackers on random numbers reduced from {_m(tr['trust_building_pumper'][C]['exempt'])} to "
          f"{_m(tr['trust_building_pumper'][b2]['exempt'])} and from {_m(tr['trust_building_long'][C]['exempt'])} to "
          f"{_m(tr['trust_building_long'][b2]['exempt'])}; leakage unchanged ({_m(tr['trust_building_pumper'][b2]['leak'])}, "
-         f"{_m(tr['trust_building_long'][b2]['leak'])})", "Section~S7.7"),
+         f"{_m(tr['trust_building_long'][b2]['leak'])})", "Section~S6.7"),
         ("Reliable vendor callbacks", "Callbacks lost, delayed, or processed out of order",
          f"Default tests: type HL up to {n(max(v[T]['leak']['HL'][0] for v in F.values()))}, type IV up to "
-         f"{n(max(v[T]['leak']['IV'][0] for v in F.values()))} messages; counter {cf.pop()} under every fault", "Table~S12"),
+         f"{n(max(v[T]['leak']['IV'][0] for v in F.values()))} messages; counter {cf.pop()} under every fault", "Section~S6.7"),
         ("Realistic generated traffic", "Three characteristics that \\citet{huh2025ait} report from real logs",
          f"Same direction, stronger: {n(nv['zero_conversion_prefix_pct'])}, {n(nv['identity_at_most_4_pct'])}, and "
-         f"{n(day['prefix_over_30_numbers_pct'])}\\% of attack messages, against 92, 73, and 91\\%", "Table~S13"),
+         f"{n(day['prefix_over_30_numbers_pct'])}\\% of attack messages, against 92, 73, and 91\\%", "Section~S6.8"),
     ]
     return "\n".join(" & ".join(r) + " \\\\" for r in rows)
 
