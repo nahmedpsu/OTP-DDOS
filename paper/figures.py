@@ -52,7 +52,7 @@ def save(fig, out, name, rect=None, tight=True):
     fig.patch.set_facecolor(SURFACE)
     if tight:
         fig.tight_layout(rect=rect) if rect else fig.tight_layout()
-    if any(name.startswith(x) for x in ("fig7a", "fig7b", "fig7c", "fig13", "fig14", "fig15")):
+    if any(name.startswith(x) for x in ("fig7a", "fig7b", "fig7c", "fig13", "fig14", "fig15", "fig16")):
         fig.patch.set_facecolor("white")
     fig.savefig(out / f"{name}.png", dpi=220); fig.savefig(out / f"{name}.svg"); fig.savefig(out / f"{name}.pdf")
     plt.close(fig)
@@ -553,7 +553,8 @@ def fig7_panels(CS, out, runs_path=ROOT / "results" / "counter_study_runs.jsonl.
     figures: fig7a_service, the hot blocks' users' attributable loss against their legitimate rate,
     attack-free and under a pumper on the same blocks; fig7b_security20, leakage in 20 minutes against
     the blocks a pumper spreads over, at full rate and paced to the quota; fig7c_security60, leakage in
-    60 minutes at full rate against the estimates of Equations 1 and 2 and Supplementary Equation S3 (results/condition_check.json).
+    60 minutes at full rate against the estimates of Supplementary Equations S2 to S4 (results/condition_check.json).
+    fig16_limits joins the first and the third (without the estimates) as the two panels of the article's figure.
     Means over five seeds; the error bars are the recorded 95 % bootstrap intervals. The legends name
     the series in words; the conditions they share are stated in the text that cites each figure."""
     E4 = CS["E4"]
@@ -561,29 +562,32 @@ def fig7_panels(CS, out, runs_path=ROOT / "results" / "counter_study_runs.jsonl.
     POL = {"none": ("no policy", "black", "o"), "sequential T1000 c1": ("sequential tests", "tab:blue", "s"),
            "counter graded 4/10 min": ("counter, 4 per 10 min", "tab:green", "^")}
     # (a) service
+    def service(ax):
+        rates = sorted({float(k.split("|")[0]) for k in E4["service"]})
+        for pol in ("counter graded 4/10 min", "sequential T1000 c1"):
+            lab, col, mk = POL[pol]
+            for cnd, ls, word in (("benign", "--", "no attack"), ("attacked", "-", "under attack")):
+                ys, lo, hi = [], [], []
+                for r in rates:
+                    key = f"{r:g}|0.7|{cnd}|{pol}"
+                    key = key if key in E4["service"] else f"{r}|0.7|{cnd}|{pol}"
+                    g = (E4["service"][key]["attributable_loss_vs_none"] or {}).get("hot_block", {}).get("net_lost_pct_of_group", (0, 0, 0, 0))
+                    ys.append(g[0]); lo.append(g[1]); hi.append(g[2])
+                ax.errorbar(rates, ys, yerr=[[y - l for y, l in zip(ys, lo)], [h - y for y, h in zip(ys, hi)]], color=col, linestyle=ls,
+                            marker=mk, markersize=4.5, linewidth=1.3, capsize=2, elinewidth=0.8, markerfacecolor=col if cnd == "attacked" else "white",
+                            label=f"{lab.split(' (')[0]}, {word}")
+        ax.axvline(4, color="black", linestyle=":", linewidth=1.0, label="quota of the counter")
+        ax.axhline(0, color="black", linewidth=0.6)
+        ax.set_xscale("log"); ax.set_xticks(rates); ax.set_xticklabels([f"{r:g}" for r in rates])
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xlabel("legitimate messages per block per 10 min", fontsize=9)
+        ax.set_ylabel("completion lost by users of the block (points)", fontsize=9)
+        h, l = ax.get_legend_handles_labels()
+        return h[1:] + h[:1], l[1:] + l[:1]
+
     fig, ax = plt.subplots(figsize=(5.6, 4.1))
     plain(ax)
-    rates = sorted({float(k.split("|")[0]) for k in E4["service"]})
-    for pol in ("counter graded 4/10 min", "sequential T1000 c1"):
-        lab, col, mk = POL[pol]
-        for cnd, ls, word in (("benign", "--", "no attack"), ("attacked", "-", "under attack")):
-            ys, lo, hi = [], [], []
-            for r in rates:
-                key = f"{r:g}|0.7|{cnd}|{pol}"
-                key = key if key in E4["service"] else f"{r}|0.7|{cnd}|{pol}"
-                g = (E4["service"][key]["attributable_loss_vs_none"] or {}).get("hot_block", {}).get("net_lost_pct_of_group", (0, 0, 0, 0))
-                ys.append(g[0]); lo.append(g[1]); hi.append(g[2])
-            ax.errorbar(rates, ys, yerr=[[y - l for y, l in zip(ys, lo)], [h - y for y, h in zip(ys, hi)]], color=col, linestyle=ls,
-                        marker=mk, markersize=4.5, linewidth=1.3, capsize=2, elinewidth=0.8, markerfacecolor=col if cnd == "attacked" else "white",
-                        label=f"{lab.split(' (')[0]}, {word}")
-    ax.axvline(4, color="black", linestyle=":", linewidth=1.0, label="quota of the counter")
-    ax.axhline(0, color="black", linewidth=0.6)
-    ax.set_xscale("log"); ax.set_xticks(rates); ax.set_xticklabels([f"{r:g}" for r in rates])
-    ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.set_xlabel("legitimate messages per block per 10 min", fontsize=9)
-    ax.set_ylabel("completion lost by users of the block (points)", fontsize=9)
-    h, l = ax.get_legend_handles_labels()
-    legend_below(ax, h[1:] + h[:1], l[1:] + l[:1])
+    legend_below(ax, *service(ax))
     save(fig, out, "fig7a_service", tight=False)
     # (b) 20 minutes: measured, at full rate and paced to the quota
     blocks = sorted({int(k.split("|")[0]) for k in E4["security"]})
@@ -616,14 +620,29 @@ def fig7_panels(CS, out, runs_path=ROOT / "results" / "counter_study_runs.jsonl.
         series(ax, pol, "spreading, never verifies", 60, "-", True, f"{POL[pol][0]}, measured")
     if cond:
         cells = {c["blocks"]: c for c in cond["cells"] if c["minutes"] == 60 and c["pumper"] == "spreading, never verifies"}
-        for key, col, lab, mk, ls in (("tests_estimate", "tab:blue", "tests, estimate (Equation 1)", "D", ":"),
-                                      ("counter_cold", "tab:green", "counter, bound (Equation 2)", "v", ":"),
-                                      ("counter_warm", "tab:red", "counter, open windows (Equation S3)", "x", "-.")):
+        for key, col, lab, mk, ls in (("tests_estimate", "tab:blue", "tests, estimate (Equation S2)", "D", ":"),
+                                      ("counter_cold", "tab:green", "counter, bound (Equation S3)", "v", ":"),
+                                      ("counter_warm", "tab:red", "counter, open windows (Equation S4)", "x", "-.")):
             ax.plot(blocks, [cells[b][key] for b in blocks], color=col, linestyle=ls, linewidth=1.2, marker=mk, markersize=6,
                     markerfacecolor="white", markeredgewidth=1.2, label=lab)
     axes_log(ax, 60)
     legend_below(ax)
     save(fig, out, "fig7c_security60", tight=False)
+    # the article's figure: (a) the service panel, (b) the measured series of the 60-minute panel
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.5))
+    plain(a); plain(b)
+    ha, la = service(a)
+    a.set_ylabel("completion lost (points)", fontsize=9)
+    for pol in ("none", "sequential T1000 c1", "counter graded 4/10 min"):
+        series(b, pol, "spreading, never verifies", 60, "-", True, POL[pol][0])
+    axes_log(b, 60)
+    for ax, t in ((a, "(a)"), (b, "(b)")):
+        ax.text(0.0, 1.02, t, transform=ax.transAxes, fontsize=9, fontweight="bold")
+    fig.subplots_adjust(left=0.075, right=0.99, top=0.93, bottom=0.31, wspace=0.22)
+    la = [x.replace("counter, 4 per 10 min", "counter") for x in la]
+    a.legend(ha, la, loc="upper center", bbox_to_anchor=(0.5, -0.19), ncol=2, fontsize=7.8, frameon=False, handlelength=2.2, columnspacing=1.4)
+    b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.19), ncol=2, fontsize=7.8, frameon=False, handlelength=2.2, columnspacing=1.4)
+    save(fig, out, "fig16_limits", tight=False)
 
 
 FAM = {"tests": ("sequential tests", "tab:blue", "s"), "counter": ("counter", "tab:green", "^"), "quarantine": ("quarantine", "tab:orange", "D")}

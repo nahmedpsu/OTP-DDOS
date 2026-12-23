@@ -60,9 +60,10 @@ for t in new.tables[:-1]:                                          # tables were
             for p in c.paragraphs:
                 for r in runs(p): mark(r); n+=1
 oa={norm(c.text) for r in old.tables[-1].rows for c in r.cells}
-for row in new.tables[-1].rows:
-    if norm(row.cells[0].text) not in oa:
-        for c in row.cells:
-            for p in c.paragraphs:
-                for r in runs(p): mark(r); n+=1
+for row in new.tables[-1].rows:                                    # abbreviation and meaning, in two pairs of columns
+    for a in range(0,len(row.cells),2):
+        if norm(row.cells[a].text) not in oa:
+            for c in row.cells[a:a+2]:
+                for p in c.paragraphs:
+                    for r in runs(p): mark(r); n+=1
 new.save(out); print('highlighted runs',n)

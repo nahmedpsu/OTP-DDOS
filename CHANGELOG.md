@@ -31,10 +31,16 @@ identical fields (`results/reproduction_check_2_11.md`).
   with a prototype of an early reply (`scripts/lab_early_reply.py`), and keyed hashes in place of identifiers.
 - **Cost scenarios** (`scripts/cost_scenarios.py`, `results/cost_scenarios.{json,md}`): illustrative, over ranges of prices.
 - **Manuscript revised for Future Internet** after two reviews: every section rewritten in plainer and more formal language,
-  a table of terms, notes under the tables, new Sections 4.5, 4.6, 5.3.2, 5.5, 5.6 and 7.2, findings and proposals separated,
+  a table of terms, notes under the tables, new sections on the equivalent calibration, the distribution of harm, the laboratory measurements and the cost scenarios, findings and proposals separated,
   the author's new drawings as Figures 1 and 2, legends that no longer cover measured points, and corrections to statements
   about earlier work and to the reference list. The first eight digits that define a block are those of the international
   number; the text said national. `paper/revision_fi/` builds the highlighted versions.
+- **Manuscript shortened from 32 to 24 pages** (paper only; no result changes). Moved to the supplement (now 17 pages): the
+  attacker's resources, the status of each piece of evidence, the claims on held-out workloads, the ten-seed study of shared
+  blocks, the eight attackers outside the selection, the convergence figure, the leakage estimates and the details of the
+  secondary assumption studies. The two boundary figures are the panels of one (`fig16_limits`), the laboratory set-up joins its
+  results, and the method, discussion, introduction and related work are shorter. The Word file uses the journal's type size
+  and spacing.
 
 ## 2.10.0 (2026-11-25)
 

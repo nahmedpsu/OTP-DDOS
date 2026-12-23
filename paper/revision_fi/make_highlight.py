@@ -20,7 +20,7 @@ def hide(m):
 new0=new
 new=re.sub(r'\\begin\{table\}.*?\\end\{table\}',hide,new,flags=re.S); old=re.sub(r'\\begin\{table\}.*?\\end\{table\}\n*','',old,flags=re.S)
 (S/'old.tex').write_text(old); (S/'new.tex').write_text(new)
-d=subprocess.run(['latexdiff','--type=CFONT','--math-markup=whole','--graphics-markup=none','--disable-citation-markup','--append-safecmd=revtag,tabnote,hiddentable','old.tex','new.tex'],cwd=S,capture_output=True,text=True)
+d=subprocess.run(['latexdiff','--type=CFONT','--math-markup=whole','--graphics-markup=none','--disable-citation-markup','--append-safecmd=revtag,tabnote,hiddentable','--append-textcmd=supplementary,dataavailability','old.tex','new.tex'],cwd=S,capture_output=True,text=True)
 open(S/'diff.log','w').write(d.stderr)
 t=d.stdout
 (S/'diff_raw.tex').write_text(t)
@@ -56,6 +56,12 @@ def show(m):
     x=re.sub(r'\\caption\{(.*?)\\label\{',lambda k:'\\caption{\\DIFaddFL{'+k.group(1)+'}\\label{',x,count=1,flags=re.S)
     return x.replace('\\footnotesize','\\footnotesize\\color{newtext}',1)
 n0=t.count('\\hiddentable{'); t=re.sub(r'\\hiddentable\{(\d+)\}',show,t); print('tables put back',n0,len(HIDDEN))
+# the list of abbreviations: mark the entries that the submitted list did not have
+def abbr(src): k=src.index('\\abbreviations{'); return re.search(r'(?s)\\begin\{tabular\}\{[^\n]*\n(.*?)\\end\{tabular\}',src[k:]).group(1)
+cells=lambda b:[[c.strip() for c in row.split('&')] for row in b.split('\\\\') if row.strip()]
+had={c for row in cells(abbr(old)) for c in row}; ab=abbr(new); k=t.index('\\abbreviations{')
+assert ab in t[k:]
+t=t[:k]+t[k:].replace(ab,'\\\\\n'.join(' & '.join(('\\DIFaddFL{'+c+'}' if c else '') if row[i-i%2] not in had else c for i,c in enumerate(row)) for row in cells(ab))+'\n',1)
 b=S/'b'; b.mkdir(exist_ok=True)
 for n in ('Definitions','figures'):
     if (b/n).exists(): (shutil.rmtree if not (b/n).is_symlink() else pathlib.Path.unlink)(b/n)

@@ -268,12 +268,17 @@ def set_cell_border(cell, **kw):
         el.set(qn("w:color"), val.get("color", "000000"))
 
 
-def fit_table(tbl, total_dxa=9072):
+def ems(w):
+    """Approximate width of a word in Palatino bold, in em."""
+    return 1.06 * sum(0.75 if c.isupper() else 0.88 if c in "mw" else 0.33 if c in "iljtfr.,:;'()[]-|" else 0.56 for c in w)
+
+
+def fit_table(tbl, total_dxa=9638):
     """Column widths in proportion to their longest cell (merged cells excluded), on a fixed layout."""
     t = tbl._tbl
     rows = t.findall(qn("w:tr"))
     ncols = len(t.find(qn("w:tblGrid")).findall(qn("w:gridCol")))
-    longest, word = [3] * ncols, [3] * ncols
+    longest, word = [3] * ncols, [1.6] * ncols
     for tr in rows:
         col = 0
         for tc in tr.findall(qn("w:tc")):
@@ -283,14 +288,14 @@ def fit_table(tbl, total_dxa=9072):
             text = "".join(x.text or "" for x in tc.iter(qn("w:t")))
             if n == 1 and col < ncols:
                 longest[col] = max(longest[col], min(len(text) + (2 if "[" in text else 0), 40))
-                word[col] = max([word[col]] + [min(len(w), 16) for w in text.split()])
+                word[col] = max([word[col]] + [min(ems(w), 9) for w in text.split()])
             col += n
     # every column first gets room for its longest word, then the rest is shared in proportion to the longest cells
-    need = [96 * w + 130 for w in word]
+    need = [170 * w + 130 for w in word]                              # 170 twentieths of a point: one em at 8.5 pt
     if sum(need) >= total_dxa:
         widths = [int(total_dxa * x / sum(need)) for x in need]
     else:
-        extra = [max(l - w, 0) for l, w in zip(longest, word)]
+        extra = [max(l - w / 0.55, 0) for l, w in zip(longest, word)]
         rest = total_dxa - sum(need)
         widths = [int(x + rest * e / sum(extra)) if sum(extra) else int(x + rest / ncols) for x, e in zip(need, extra)]
     grid = t.find(qn("w:tblGrid"))
@@ -338,14 +343,15 @@ def style_document(path):
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
     for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
-        setattr(sec, side, Cm(2.5))
+        setattr(sec, side, Cm(2.0))
     pgmar = sec._sectPr.find(qn("w:pgMar"))
     for a, v in (("w:header", "708"), ("w:footer", "708"), ("w:gutter", "0")):
         if pgmar.get(qn(a)) is None:
             pgmar.set(qn(a), v)
-    sizes = {"Normal": 12, "BodyText": 12, "FirstParagraph": 12, "Compact": 10, "Heading1": 14, "Heading2": 12,
-             "Heading3": 12, "Heading4": 12, "TableCaption": 10, "ImageCaption": 10, "CaptionedFigure": 12,
-             "Title": 16, "Abstract": 11}
+    # type size and spacing of the MDPI Word template (Palatino Linotype, 10 pt, single spacing), so that the length is close to the PDF's
+    sizes = {"Normal": 10, "BodyText": 10, "FirstParagraph": 10, "Compact": 10, "Heading1": 12, "Heading2": 10,
+             "Heading3": 10, "Heading4": 10, "TableCaption": 9, "ImageCaption": 9, "CaptionedFigure": 10,
+             "Title": 16, "Abstract": 10}
     for st in doc.styles.element.findall(qn("w:style")):
         sid = st.get(qn("w:styleId"))
         if st.get(qn("w:type")) not in ("paragraph", "character"):
@@ -384,12 +390,12 @@ def style_document(path):
             ppr = st.find(qn("w:pPr"))
             sp = ppr.find(qn("w:spacing")) if ppr is not None else None
             if sp is not None:
-                sp.set(qn("w:before"), "240"); sp.set(qn("w:after"), "120")
+                sp.set(qn("w:before"), "200"); sp.set(qn("w:after"), "80")
     for name in ("Body Text", "First Paragraph", "Normal"):
         for st in doc.styles:
             if st.name == name:
-                st.paragraph_format.line_spacing = 1.5
-                st.paragraph_format.space_after = Pt(6)
+                st.paragraph_format.line_spacing = 1.05
+                st.paragraph_format.space_after = Pt(5)
     for name in ("Table Caption", "Image Caption"):
         for st in doc.styles:
             if st.name == name:
@@ -397,9 +403,9 @@ def style_document(path):
                 st.paragraph_format.space_after = Pt(4)
                 st.paragraph_format.line_spacing = 1.0
 
-    marks = {"TITLEMARK ": ("title", 16), "AUTHORMARK ": ("author", 12), "AFFILMARK ": ("affil", 10),
-             "CORRMARK ": ("corr", 9), "NOTEMARK ": ("note", 9), "ABSTRACTMARK ": ("abstract", 11),
-             "KEYWORDSMARK ": ("keywords", 11), "REFMARK ": ("ref", 10), "TABNOTEMARK ": ("tabnote", 9)}
+    marks = {"TITLEMARK ": ("title", 16), "AUTHORMARK ": ("author", 11), "AFFILMARK ": ("affil", 9),
+             "CORRMARK ": ("corr", 9), "NOTEMARK ": ("note", 9), "ABSTRACTMARK ": ("abstract", 10),
+             "KEYWORDSMARK ": ("keywords", 10), "REFMARK ": ("ref", 9), "TABNOTEMARK ": ("tabnote", 8.5)}
     for p in doc.paragraphs:
         for mark, (kind, size) in marks.items():
             if p.text.startswith(mark):
@@ -419,7 +425,7 @@ def style_document(path):
                         el = rpr.find(qn(tag))
                         if el is None:
                             el = OxmlElement(tag); rpr.append(el)
-                        el.set(qn("w:val"), str(2 * size))
+                        el.set(qn("w:val"), str(int(2 * size)))
                 for r in p.runs:
                     if kind == "title":
                         r.bold = True
@@ -433,7 +439,7 @@ def style_document(path):
                 if kind == "tabnote":
                     pf.line_spacing, pf.space_before, pf.space_after = 1.0, Pt(3), Pt(10)
                 if kind == "abstract":
-                    pf.line_spacing = 1.5
+                    pf.line_spacing = 1.05
                 break
     for p in doc.paragraphs:                       # "Table n" on its own line above its caption text
         for r in p.runs:
@@ -480,9 +486,16 @@ def style_document(path):
                     edges["bottom"] = {"val": "single", "sz": 8}
                 if edges:
                     set_cell_border(cell, **edges)
-    zoom = doc.settings.element.find(qn("w:zoom"))                  # pandoc writes it after elements it must precede
-    if zoom is not None:
-        doc.settings.element.remove(zoom)
+    root = doc.settings.element                                     # pandoc writes some settings out of the schema's order
+    order = ["zoom", "embedSystemFonts", "proofState", "stylePaneFormatFilter", "doNotTrackMoves", "defaultTabStop", "drawingGridHorizontalSpacing",
+             "drawingGridVerticalSpacing", "displayHorizontalDrawingGridEvery", "displayVerticalDrawingGridEvery", "characterSpacingControl",
+             "savePreviewPicture", "footnotePr", "endnotePr", "compat", "rsids", "mathPr", "themeFontLang", "clrSchemeMapping", "decimalSymbol", "listSeparator"]
+    kids = list(root)
+    if all(e.tag.split("}")[1] in order for e in kids):
+        for e in kids:
+            root.remove(e)
+        for e in sorted(kids, key=lambda e: order.index(e.tag.split("}")[1])):
+            root.append(e)
     doc.save(path)
 
 
