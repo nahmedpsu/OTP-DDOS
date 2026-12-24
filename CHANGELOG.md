@@ -47,6 +47,10 @@ identical fields (`results/reproduction_check_2_11.md`).
   comparison (`results/evaluation.md`), the tables on traffic patterns, callbacks, the generator and the quarantine on blocks
   (`results/review_studies.md`), and the convergence table (`results/revision_studies.md`; the figure stays).
 - **Language corrections of the author applied** to the article (paper only; no numbers change).
+- **References checked again** (paper only; no result changes): all 24 works exist, their records carry no notice of
+  retraction or correction, and the article cites each of them. Statements that went beyond their sources are corrected
+  (date of the statement on Twitter, subscribers behind one address, price of CAPTCHA solutions, app and web attacks,
+  fixed windows, shared number ranges, price of a challenge). `refs.bib` loses nine entries that nothing cited.
 - **Abstract, introduction and conclusions follow the MDPI structure** (paper only; no numbers change): the abstract moves from
   background and the shortcomings of earlier methods to methods, results and conclusion in 200 words; the introduction states the
   open question, the research questions in prose, the contributions and the principal conclusions, and ends with an outline; the conclusions treat findings, implications, limits and future
