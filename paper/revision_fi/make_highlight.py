@@ -20,7 +20,7 @@ def hide(m):
 new0=new
 new=re.sub(r'\\begin\{table\}.*?\\end\{table\}',hide,new,flags=re.S); old=re.sub(r'\\begin\{table\}.*?\\end\{table\}\n*','',old,flags=re.S)
 (S/'old.tex').write_text(old); (S/'new.tex').write_text(new)
-d=subprocess.run(['latexdiff','--type=CFONT','--math-markup=whole','--graphics-markup=none','--disable-citation-markup','--append-safecmd=revtag,tabnote,hiddentable','--append-textcmd=supplementary,dataavailability','old.tex','new.tex'],cwd=S,capture_output=True,text=True)
+d=subprocess.run(['latexdiff','--type=CFONT','--math-markup=whole','--graphics-markup=none','--disable-citation-markup','--append-safecmd=revtag,tabnote,hiddentable','--append-textcmd=supplementary,dataavailability,acknowledgments,authorcontributions','old.tex','new.tex'],cwd=S,capture_output=True,text=True)
 open(S/'diff.log','w').write(d.stderr)
 t=d.stdout
 (S/'diff_raw.tex').write_text(t)
@@ -37,6 +37,7 @@ def diff_abstract():
 na=grab(new); assert na in t; t=t.replace(na,diff_abstract(),1)
 # ---- keep only the new text, coloured
 t=re.sub(r'\\DIFdelbegin(?:FL)? .*?\\DIFdelend(?:FL)? ?','',t,flags=re.S)
+t=re.sub(r'(?<=[.:?!])\s*\n\}(?=\\DIFaddend|\\end\{|\n)','}',t)      # no space after the last word: it can force an empty line
 i=t.index('%DIF PREAMBLE EXTENSION'); j=t.index('\\begin{document}')
 defs=r'''
 \definecolor{newtext}{RGB}{0,51,153}
