@@ -48,7 +48,7 @@ identical fields (`results/reproduction_check_2_11.md`).
   (`results/review_studies.md`), and the convergence table (`results/revision_studies.md`; the figure stays).
 - **Language corrections of the author applied** to the article (paper only; no numbers change).
 - **Abstract, introduction and conclusions follow the MDPI structure** (paper only; no numbers change): the abstract moves from
-  background and purpose to methods, results and conclusion in 200 words; the introduction names the diverging evidence on the two
+  background and the shortcomings of earlier methods to methods, results and conclusion in 200 words; the introduction names the diverging evidence on the two
   signals and ends with an outline and the principal conclusions; the conclusions treat findings, implications, limits and future
   work in turn.
 
