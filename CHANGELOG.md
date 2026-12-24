@@ -46,6 +46,7 @@ identical fields (`results/reproduction_check_2_11.md`).
   recorded files already give are no longer repeated: the full design table (`results/design_table.md`), the ten-seed matched
   comparison (`results/evaluation.md`), the tables on traffic patterns, callbacks, the generator and the quarantine on blocks
   (`results/review_studies.md`), and the convergence table (`results/revision_studies.md`; the figure stays).
+- **Language corrections of the author applied** to the article (paper only; no numbers change).
 
 ## 2.10.0 (2026-11-25)
 
