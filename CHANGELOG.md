@@ -49,7 +49,7 @@ identical fields (`results/reproduction_check_2_11.md`).
 - **Language corrections of the author applied** to the article (paper only; no numbers change).
 - **Abstract, introduction and conclusions follow the MDPI structure** (paper only; no numbers change): the abstract moves from
   background and the shortcomings of earlier methods to methods, results and conclusion in 200 words; the introduction states the
-  open question, the research questions in prose and the contributions, and ends with an outline and the principal conclusions; the conclusions treat findings, implications, limits and future
+  open question, the research questions in prose, the contributions and the principal conclusions, and ends with an outline; the conclusions treat findings, implications, limits and future
   work in turn.
 
 ## 2.10.0 (2026-11-25)
