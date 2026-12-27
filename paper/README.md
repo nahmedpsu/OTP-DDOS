@@ -1,14 +1,15 @@
 # Manuscript
 
 `main.tex` is the manuscript in the MDPI template (`Definitions/mdpi.cls`, journal option `futureinternet`; the
-template files of `MDPI_template_ACS` are in `Definitions/`): the version revised after the first review at Future Internet,
-24 pages in submission layout, 10 tables, 5 figures, references in the MDPI style (`Definitions/mdpi.bst`, numbered in
+template files of `MDPI_template_ACS` are in `Definitions/`): the version revised after the second review at Future Internet,
+25 pages in submission layout, 10 tables, 5 figures, references in the MDPI style (`Definitions/mdpi.bst`, numbered in
 order of appearance). `supplement.tex` is its supplementary material (7 pages, two columns on `elsarticle.cls`, the
 article's reference style; Sections S1-S9, Tables S1-S16, Figure S1). The article points to the
 supplement by those numbers, written out by hand, and the supplement points to the article in the same way, so renumbering
 one means updating the other. Lines in `main.tex` that begin with `%%REV` name the reviewer comment that the next passage
 answers; `revision_fi/make_highlight.py` turns them into margin tags. `revision_fi/make_highlight_docx.py`
-builds the highlighted Word file. The submitted version is commit f138c5b. Tables are filled by `scripts/paper_tables.py` from `results/`. Not reported in the
+builds the highlighted Word file. The version submitted first is commit f138c5b and the first revision commit c312889; the scripts take the earlier
+version as an argument, so that a later round marks only its own changes. Tables are filled by `scripts/paper_tables.py` from `results/`. Not reported in the
 article or its supplement, but still in `results/`: the two token-bucket policies and the break-even revenue shares. Earlier formats are in the history: the IEEE OJ-COMS version
 (commit 2988f8d), the full 24-page Elsevier version (de6a700) and the 14-page Elsevier version with the language
 corrections (4712b01); the IEEE and Elsevier template files (`IEEEoj.cls`, `ojcoms.png`, `IEEEtran-doi.bst`,

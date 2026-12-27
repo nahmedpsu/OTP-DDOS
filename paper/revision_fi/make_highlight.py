@@ -1,10 +1,12 @@
-"""Highlighted PDF of the revision for Future Internet. Usage: python3 make_highlight.py WORKDIR (writes WORKDIR/highlighted.pdf; needs latexdiff and pymupdf).
+"""Highlighted PDF of the revision for Future Internet. Usage: python3 make_highlight.py WORKDIR [BASE] (writes WORKDIR/highlighted.pdf; needs latexdiff and pymupdf).
+BASE is the commit of the earlier version: f138c5b (first submission, the default) or, for the second round, c312889.
 Highlighted version: latexdiff against the submitted main.tex, with the deleted text left out and new or changed text in blue on a
 light background where the engine allows; '%%REV <tag>' lines in main.tex become margin tags naming the reviewer comment."""
-import re, subprocess, sys, pathlib, shutil, time
+import difflib, re, subprocess, sys, pathlib, shutil, time
 T0=time.time()
 P=pathlib.Path(__file__).resolve().parents[1]; S=pathlib.Path(sys.argv[1]).resolve(); S.mkdir(parents=True,exist_ok=True)
-old=subprocess.run(['git','show','f138c5b:paper/main.tex'],cwd=P.parent,capture_output=True,text=True,check=True).stdout
+FIRST='f138c5b'; BASE=sys.argv[2] if len(sys.argv)>2 else FIRST
+old=subprocess.run(['git','show',f'{BASE}:paper/main.tex'],cwd=P.parent,capture_output=True,text=True,check=True).stdout
 new=(P/'main.tex').read_text()
 def expand(s,rev):
     def f(m):
@@ -12,9 +14,11 @@ def expand(s,rev):
         if rev: return subprocess.run(['git','show',f'{rev}:paper/{name}'],cwd=P.parent,capture_output=True,text=True,check=True).stdout.rstrip('\n')
         return (P/name).read_text().rstrip('\n')
     return re.sub(r'\\tablerows\{(tables/[^}]*)\}',f,s)
-old,new=expand(old,'f138c5b'),expand(new,None)
+old,new=expand(old,BASE),expand(new,None); old=re.sub(r'(?m)^%%REV .*\n','',old)
 new=re.sub(r'(?m)^%%REV (.*)$',lambda m:'\\revtag{'+m.group(1).strip()+'}',new)
-HIDDEN=[]                                        # tables are marked as a whole: their text, numbers and notes were all revised
+HIDDEN=[]                                        # against the first submission, tables are marked as a whole: their text, numbers and notes were all revised
+label=lambda x: re.search(r'\\label\{(tab:[^}]*)\}',x).group(1)
+OLDTAB={label(x):x for x in re.findall(r'\\begin\{table\}.*?\\end\{table\}',old,flags=re.S)} if BASE!=FIRST else {}
 def hide(m):
     HIDDEN.append(m.group(0)); return '\\hiddentable{%d}'%(len(HIDDEN)-1)
 new0=new
@@ -52,8 +56,30 @@ t=t[:i]+defs+t[j:]
 # CMID: column rules are layout, not text
 t=re.sub(r'\\cmidrule(?:\\DIFadd(?:FL)?\{)?\(([lr]+)\)\}?\{(?:\\DIFadd(?:FL)?\{)?([\d-]+) ?\}?\}',lambda m:'\\cmidrule('+m.group(1)+'){'+m.group(2)+'}',t)
 t=re.sub(r'\\cmidrule\(([lr]+)\)\{([\d-]+)\}\}(?=\\cmidrule|\s*\n)',r'\\cmidrule(\1){\2}',t)
+def words(a,b):
+    """b with the words that a does not have marked; a run that would cut through a group is widened to all changed words."""
+    A,B=a.split(' '),b.split(' ')
+    runs=[(j,k) for op,_,_,j,k in difflib.SequenceMatcher(None,A,B,autojunk=False).get_opcodes() if op in ('insert','replace') and k>j]
+    if any(' '.join(B[j:k]).count('{')!=' '.join(B[j:k]).count('}') for j,k in runs): runs=[(runs[0][0],runs[-1][1])]
+    for j,k in reversed(runs):
+        s=' '.join(B[j:k]); assert s.count('{')==s.count('}'),s
+        B[j:k]=['\\DIFaddFL{'+s+'}']
+    return ' '.join(B)
+def changed(x,o):
+    """A table of a later round: only the changed words of its cells and of its note are marked."""
+    X,O=x.split('\n'),o.split('\n'); out=list(X)
+    for op,i,i2,j,j2 in difflib.SequenceMatcher(None,O,X,autojunk=False).get_opcodes():
+        if op=='equal': continue
+        assert i2-i==j2-j,(op,O[i:i2],X[j:j2])
+        for a,b,k in zip(O[i:i2],X[j:j2],range(j,j2)):
+            if b.startswith('\\tabnote{'): out[k]='\\tabnote{'+words(a[9:-1],b[9:-1])+'}'; continue
+            end=' \\\\' if b.endswith(' \\\\') else ''; ca,cb=[(z[:-3] if end else z).split(' & ') for z in (a,b)]
+            assert len(ca)==len(cb),b
+            out[k]=' & '.join(words(p,q) for p,q in zip(ca,cb))+end
+    return '\n'.join(out)
 def show(m):
     x=HIDDEN[int(m.group(1))]
+    if BASE!=FIRST: return x if OLDTAB[label(x)]==x else changed(x,OLDTAB[label(x)])
     x=re.sub(r'\\caption\{(.*?)\\label\{',lambda k:'\\caption{\\DIFaddFL{'+k.group(1)+'}\\label{',x,count=1,flags=re.S)
     return x.replace('\\footnotesize','\\footnotesize\\color{newtext}',1)
 n0=t.count('\\hiddentable{'); t=re.sub(r'\\hiddentable\{(\d+)\}',show,t); print('tables put back',n0,len(HIDDEN))
@@ -66,7 +92,7 @@ t=t[:k]+t[k:].replace(ab,'\\\\\n'.join(' & '.join(('\\DIFaddFL{'+c+'}' if c else
 b=S/'b'; b.mkdir(exist_ok=True)
 for n in ('Definitions','figures'):
     if (b/n).exists(): (shutil.rmtree if not (b/n).is_symlink() else pathlib.Path.unlink)(b/n)
-    (b/n).symlink_to(P/n)
+    shutil.copytree(P/n,b/n)
 shutil.copy(P/'refs.bib',b/'refs.bib')
 for f in b.glob('highlight.*'): f.unlink()
 (b/'highlight.tex').write_text(t)

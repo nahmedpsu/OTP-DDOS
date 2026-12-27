@@ -51,6 +51,12 @@ identical fields (`results/reproduction_check_2_11.md`).
   retraction or correction, and the article cites each of them. Statements that went beyond their sources are corrected
   (date of the statement on Twitter, subscribers behind one address, price of CAPTCHA solutions, app and web attacks,
   fixed windows, shared number ranges, price of a challenge). `refs.bib` loses nine entries that nothing cited.
+- **Second review at Future Internet** (no simulation or measurement was repeated and no earlier value changes): the article
+  states that an equal number of settings does not give equal coverage of parameter spaces with different dimensions; the
+  laboratory table names the measurements that exclude the minimum response time and the vendor delays; the assumptions of
+  the cost equation are listed. `scripts/cost_scenarios.py` now also evaluates the recorded attack days on shared blocks
+  (`attack_day` in `results/cost_scenarios.json`): the additional cost of an attack day is negligible for the tests and the
+  counter and approximately 293 registrations for the quarantine, whose break-even shares rise accordingly.
 - **Abstract, introduction and conclusions follow the MDPI structure** (paper only; no numbers change): the abstract moves from
   background and the shortcomings of earlier methods to methods, results and conclusion in 200 words; the introduction states the
   open question, the research questions in prose, the contributions and the principal conclusions, and ends with an outline; the conclusions treat findings, implications, limits and future

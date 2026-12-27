@@ -19,3 +19,14 @@ Share of days with such an attack (%) above which the policy costs less than it 
 | counter | 1.10 | 5.10 | 3.66 | 7.67 | 13.27 | 17.28 | 0.39 | 1.79 | 1.29 | 2.70 | 4.67 | 6.08 | 0.28 | 1.31 | 0.94 | 1.97 | 3.41 | 4.43 | 0.18 | 0.85 | 0.61 | 1.28 | 2.21 | 2.88 |
 | quarantine, prefix | 3.43 | 7.23 | 15.47 | 19.27 | 60.60 | 64.40 | 1.21 | 2.54 | 5.44 | 6.78 | 21.31 | 22.64 | 0.88 | 1.86 | 3.97 | 4.94 | 15.55 | 16.52 | 0.57 | 1.21 | 2.58 | 3.21 | 10.10 | 10.73 |
 | quarantine, block | 0.42 | 4.22 | 0.42 | 4.22 | 0.42 | 4.22 | 0.15 | 1.48 | 0.15 | 1.48 | 0.15 | 1.48 | 0.11 | 1.08 | 0.11 | 1.08 | 0.11 | 1.08 | 0.07 | 0.70 | 0.07 | 0.70 | 0.07 | 0.70 |
+
+## Cost of a policy on a day with an attack
+
+The table above charges the cost of an ordinary day on every day. The five days of the harm study were simulated without an attack and with a one-hour attack of the human-like pumper on three blocks that users share; both rows are relative to no policy on the same day. The last columns give the share of days again with the additional cost of an attack day subtracted from the avoided SMS cost; "never" means that the additional cost exceeds it. The attack lasts one hour; a longer attack on shared blocks was not simulated.
+
+| Policy | Completions lost, same days without attack | Completions lost, attack day | Extra challenges, without / with attack | Additional cost at $1 a registration | Additional cost at $5 a registration | Additional cost at $20 a registration | Share at 0.05, 20, 100 | Share at 0.1949, 5, 100 | Share at 0.3, 1, 10 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| tests | 2.6 | 2.8 | 24 / 31 | 0 | 1 | 4 | 10.90 | 2.07 | 0.15 |
+| counter | 19.6 | 20.8 | 254 / 268 | 1 | 6 | 24 | 17.47 | 1.97 | 0.18 |
+| quarantine, prefix | 60.8 | 354.2 | -1 / -10 | 293 | 1,467 | 5,868 | never | 5.88 | 0.58 |
+| quarantine, block | 0.0 | 293.2 | 0 / -8 | 293 | 1,466 | 5,864 | never | 1.29 | 0.07 |

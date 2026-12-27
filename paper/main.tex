@@ -73,7 +73,6 @@
 \section{Introduction}
 \label{sec:intro}
 
-%%REV R1.8, R2.1, R2.3
 Phone-number verification is a widely used mechanism for establishing that a new account belongs to a reachable person. Many online services implement it by sending a one-time password (OTP), hereafter referred to as a code, via short message service (SMS). The endpoint that sends the code must be accessible before any account exists, and the service incurs a cost for every message. For Saudi Arabia, one vendor listed \$0.1949 per message in November 2026~\citep{twilio_sms_price}. This design permits two forms of abuse. In \emph{SMS flooding}, an attacker requests codes for numbers that it does not own, and the service pays for unsolicited messages. In \emph{SMS pumping}, the attacker requests codes for a range of numbers whose operator shares its revenue with the attacker. This revenue is the termination fee, that is, the amount that the delivering operator receives for each message. MITRE classifies pumping as a form of resource hijacking~\citep{mitre_t1496_003}, and the industry refers to the resulting messages as artificially inflated traffic (AIT).
 
 The financial impact is substantial. Pumping is the SMS form of international revenue-share fraud, whose voice form was estimated at \$10.76 billion a year in 2015~\citep{sahin2017sok}. The owner of Twitter stated in December 2022 that pumping had cost the company approximately \$60 million annually~\citep{commsrisk2023twitter}. \citet{huh2025ait} analyzed three months of authentication logs of one large service and found that slightly more than half of the 9.4 million requests were attacks.
@@ -144,7 +143,6 @@ This study & Simulation: 35 attacker profiles, four protocols; code and every ru
 \section{Threat Model and Design}
 \label{sec:design}
 
-%%REV R2.2, R1.10
 Table~\ref{tab:terms} defines the terms, measures, and attack types used in the remainder of this article.
 
 \begin{table}[!htb]
@@ -195,7 +193,6 @@ The testbed holds a list of premium-rate prefixes that is complete in our genera
 \label{sec:pipeline}
 The baseline, v1, is the registration endpoint as it existed before this work. It sends a code to any unregistered number that passes seven controls. Four are checks: a proxy list, a platform read from a client header, a list of permitted countries, and the message body. The other three are limits per number, per address, and per platform and country. Supplementary Section~S1 derives eight weaknesses from these rules. Examples are the trusted client header, missing validation of numbers, and counters that are read and incremented in two separate operations.
 
-%%REV R2.1, R2.3
 The testbed, v2, removes these weaknesses using the twelve steps of Figure~\ref{fig:steps}. No message is paid for before every check has passed, and inexpensive checks run first. The steps form four groups. (The figure numbers its stages 1 to 12 along the arrows; the text uses Steps~0 to~11 of the implementation.)
 \begin{itemize}
 \item \emph{Who is asking (Steps~0 to~4).} The platform is taken from an attestation result (App Attest or Play Integrity). A session signed by the server allows three requests per ten minutes. Limits apply to the network address, its /24 subnet, and its autonomous system. Web requests must also pass the reCAPTCHA score and the origin check.
@@ -220,7 +217,6 @@ A pumping attacker is confined to the ranges of its partner, but it can vary the
 
 \textit{Counters.} A counter limits the number of messages per block in a window. Step~11 reserves a slot and determines the stage in one atomic operation; thus, concurrent requests cannot bypass the limit. A graded counter presents a challenge to first-time clients beyond the quota and moves them from SMS beyond twice the quota. A refusing counter refuses all of them. Clients with verified history are exempt from both the counter and the tests; thus, an attacker can obtain an exemption for its own numbers by entering codes. We also evaluated the counter in combination with the tests.
 
-%%REV R1.2
 \textit{External baseline.} The quarantine of \citet{zaliskyi2026ait} counts messages per prefix in five-minute windows. The message that would exceed the threshold is refused, and the prefix enters quarantine for 24 hours. During that time, every request to it is refused, without exemptions, as in the original. The prefix is either the published one of 1,000 numbers or our block of 10,000 numbers. The original study also described options that our first implementation omitted: rolling windows, a separate threshold for the night, and a count of distinct recipients instead of messages. Release 2.11.0 added these options, and Section~\ref{sec:x0} reports their influence.
 
 \textit{Leakage estimates.} The leakage under the counter and the tests can be estimated from their rules alone (Supplementary Section~S2). Consider an attacker that solves no challenge. The counter allows it at most the quota per block and window, regardless of the codes that the operator enters. The default tests allow it five failures per block and the messages whose outcome is still open, approximately 2.55 minutes of traffic if no code is entered. An operator that enters more than 42\% of its codes after a human-like delay moves the conversion statistic away from a verdict, so that most messages leak.
@@ -241,19 +237,16 @@ Brackets in the text and tables and bars in the figures are 95\% percentile boot
 
 \subsection{Protocols and Status of the Evidence}
 \label{sec:protocols}
-%%REV R2.4
 We wrote four protocols and committed each of them to the repository before its runs. \emph{Protocol~1} defined the main study, a matched comparison of destination policies, and a robustness study over 12 modified operating points and a held-out family of workloads. Its claims C1 to C5 count as holding if they are true in 90\% of the cells, which is a benchmark convention and not a confidence level. \emph{Protocol~2}, with claims K1 to K5 about the selected counter, was written after the matched comparison. \emph{Protocol~3} was written after an earlier version of this article had been reviewed. It tuned the external baseline and tested the assumptions on new seeds. \emph{Protocol~4} was written for the present revision. It defines the equivalent calibration, the comparison on 50 seeds, the options of the external baseline, and the study of the distribution of harm.
 
 Protocols~3 and~4 were written with all earlier results known. They state no claims, and every cell is reported. Only the ten claims and the selection rule of Protocol~1 are confirmatory. All other results are descriptive or exploratory. Supplementary Table~S4 gives the status and the seeds of each piece of evidence.
 
 \subsection{Designs and Metrics}
 \label{sec:metrics}
-%%REV R1.4, R2.4
 We evaluated seven designs: v1; v1 with an attested platform; a design with an hourly budget only; \emph{block-limit} (BL), a refusing counter of five messages per block per day; v2 without each of the two block tests; and v2. Table~\ref{tab:terms} defines the measures. Three of them describe the cost to legitimate users and answer different questions. The benign cost is what users lose when there is no attack. The extra harm shows whether users under attack are better off with the policy or without it. The degradation is what an attack still costs users after the policy has acted. Because averages over all users can conceal severe losses in a few blocks, we also report these measures per block and per user group.
 
 \subsection{Equivalent Calibration and Replication}
 \label{sec:calibmethod}
-%%REV R1.1, R1.3
 In the matched comparison of Protocol~1, the quota of the counter was fitted to the traffic, whereas the tests kept parameters that we had assumed. Protocol~4 removes this asymmetry. Three families of policies, the sequential tests, the counter, and the quarantine, received the same treatment:
 \begin{enumerate}
 \item \emph{Search space.} All parameters of a family were free. For the tests, these were the threshold, credit, assumed conversion of users and attackers, limit of a fast entry, attacker's probability of a fast entry, and duration of a verdict. The users' probability of a fast entry was measured on the simulated users. For the counter, they were the window, quota, and action. For the quarantine, they were the window, threshold, prefix size, and duration.
@@ -262,6 +255,10 @@ In the matched comparison of Protocol~1, the quota of the counter was fitted to 
 \item \emph{Confirmation.} The finalists of each family were run on seven further attack seeds and three further attack-free days.
 \item \emph{Rule.} The selected setting has the least summed leakage among the settings with a benign cost of at most 0.5 points. We also applied a strict level of 0.1 points.
 \end{enumerate}
+
+%%REV R2.1
+An identical number of settings gives each family the same search effort, but it does not guarantee equivalent coverage of the parameter spaces, because these have different numbers of dimensions. The tests had seven free parameters, the quarantine four, and the counter three. Therefore, 33 settings cover the space of the tests more sparsely, and the search is more likely to have missed a better setting for the tests than for the counter. Section~\ref{sec:calibrated} considers this limitation in the interpretation of the results.
+
 The evaluation used 50 attack seeds and ten attack-free days that no earlier study had used. For the convergence analysis, we drew random subsets of $n$ of the 50 seeds and recorded the width of the confidence interval and how often the ranking of the policies agreed with the ranking on all seeds.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -286,7 +283,6 @@ The evaluation used 50 attack seeds and ten attack-free days that no earlier stu
 \tabnote{All values in \%, means over 30 seeds. v1, baseline; BL, block-limit; v2, testbed. Leaked: share of the attacker's requests that led to a message. Refused: share of first-time users who were refused. Completed: share of all users who completed.}
 \end{table}
 
-%%REV R2.4, R2.5
 Table~\ref{tab:headline} reports attacks of 20 minutes with approximately 600 requests. The testbed contains the attacks that have a recognizable signature in the request. Rotation over hosting networks leaks nothing under v2, because these requests are assigned to the challenge tier, and this attacker does not solve challenges. Step~5 refuses the premium range, which our list contains by construction. The limit per session holds the single client to two messages. In all 108 cells of the robustness study, these attacks leaked less than 5\%, and completion stayed within two points of the paired attack-free run (claim C1).
 
 The testbed does not contain a residential attacker that purchases CAPTCHA solutions from human solvers (the CAPTCHA-farm attacker). With source caps disabled, 99.5\% of its requests leak under every design (claim C2 held in 34 of 36 cells). This attacker uses every address and fingerprint only once, and it shares its country, prefix, and residential network with all legitimate users. Reputation derived from outcomes therefore cannot separate it from them. The adaptive source cap limits this attacker to 229 [215, 244] messages, or 46\%, but it refuses 54\% [47, 60] of first-time users. Completion is 45.5\%, compared with 76.4\% under v1. This is rationing and not containment (claim C5 held in 36 of 36 cells).
@@ -298,7 +294,6 @@ These values assume an ideal background task that knows the legitimate rate ever
 
 \subsubsection{Comparison on 50 Seeds}
 \label{sec:target}
-%%REV R1.1, R1.3
 The pumping attacks in this section concentrate on three blocks and send approximately 574 requests in 20 minutes, with source caps disabled. Table~\ref{tab:matched} presents the principal comparison of this study. It contains the six settings that the earlier studies had selected or used, and the settings that the equivalent calibration in Section~\ref{sec:calibrated} added. The attack-free days have 200 blocks with approximately 144 legitimate messages per block and a conversion of 65\%.
 
 \begin{table}[!htb]
@@ -324,7 +319,6 @@ These values confirm the first evaluation of the same settings on ten seeds (Sup
 
 \subsubsection{Comparison After Equivalent Calibration}
 \label{sec:calibrated}
-%%REV R1.1
 In the first version of this study, the quota of the counter was fitted to the traffic, whereas the parameters of the tests were assumed. Therefore, we calibrated the three families using one procedure (Section~\ref{sec:calibmethod}). Figure~\ref{fig:calib} shows all 99 settings, 33 per family, on the same screening seeds.
 
 \begin{figure}[!htb]
@@ -333,14 +327,15 @@ In the first version of this study, the quota of the counter was fitted to the t
 \caption{Equivalent calibration: summed leakage and benign cost of all 99 settings. Each hollow marker represents one setting on the same three attack seeds and one attack-free day; lines show the least leakage of a family up to a given cost; filled markers are the settings selected at the main level; dotted lines are the two levels of the benign cost.\label{fig:calib}}
 \end{figure}
 
-The calibration narrowed the difference between the families but did not reverse it. It reduced the summed leakage of the tests from 667 to 356 messages because it selected the setting $T300$, $c0$, which leaks 131 [122, 140] messages to type HL instead of 431. No setting of the tests leaked less than 356 messages on the screening seeds, at any benign cost. The same calibration also improved the counter. It selected four messages in 20 minutes, with a summed leakage of 63 [62, 65] messages. The benign costs of the two selected settings were similar: 0.347 [0.327, 0.365] points for the tests and 0.361 [0.329, 0.394] for the counter. At equal cost, the tests leaked between five and six times as much as the counter. At the strict level of 0.1 points, the rule selected the counter of four messages in ten minutes, which the earlier study also selected.
+The calibration narrowed the difference between the families but did not reverse it. It reduced the summed leakage of the tests from 667 to 356 messages because it selected the setting $T300$, $c0$, which leaks 131 [122, 140] messages to type HL instead of 431. None of the 33 evaluated settings of the tests leaked less than 356 messages on the screening seeds, at any benign cost. The same calibration also improved the counter. It selected four messages in 20 minutes, with a summed leakage of 63 [62, 65] messages. The benign costs of the two selected settings were similar: 0.347 [0.327, 0.365] points for the tests and 0.361 [0.329, 0.394] for the counter. At equal cost, the tests leaked between five and six times as much as the counter. At the strict level of 0.1 points, the rule selected the counter of four messages in ten minutes, which the earlier study also selected.
 
 The quarantine leaked least at both levels. On blocks of 10,000 numbers, the thresholds of five and six messages in five minutes gave 62 [60, 65] and 78 [74, 83] messages, at a benign cost of less than 0.06 points on stationary traffic. Sections~\ref{sec:harm} and~\ref{sec:x4} report the cost of the quarantine under attack and during campaigns, which this calibration does not consider.
 
-%%REV R1.1
-The results have two qualifications. First, the counter requires a suitable quota. Counters whose quota was too high for the traffic leaked up to 1,973 messages, more than any setting of the tests. Second, the selection depends on the attack types. When we omitted one attack type from the rule, the selected counter and quarantine did not change in any of the four cases. The selected tests changed in one case, when type IV was omitted (Supplementary Section~S7).
+The results have three qualifications. First, the counter requires a suitable quota. Counters whose quota was too high for the traffic leaked up to 1,973 messages, more than any setting of the tests. Second, the selection depends on the attack types. When we omitted one attack type from the rule, the selected counter and quarantine did not change in any of the four cases. The selected tests changed in one case, when type IV was omitted (Supplementary Section~S7).
 
-%%REV R1.3
+%%REV R2.1
+Third, the settings cover the space of the tests less densely than the spaces of the other families (Section~\ref{sec:calibmethod}); therefore, we cannot exclude a better setting of the tests. However, a part of their leakage does not depend on the calibrated parameters. A code that is not entered counts as a failure only after a timeout of two minutes, which is a setting of the pipeline. On the screening seeds, every setting of the tests leaked at least 95 messages to type NV alone, whereas the selected counter leaked 67 messages to the four types together.
+
 Supplementary Figure~S1 shows the convergence of this comparison. The half-width of the 95\% interval of the summed leakage lies between 2\% and 18\% of the mean with ten seeds, depending on the policy, and between 1\% and 8\% with 50. We compared each policy with the next one in the ranking. Five of the seven neighboring pairs had the same order in every random subset of ten seeds. The other two pairs are not separated even by 50 seeds: the best quarantine and the best counter (difference 1 [$-$2, 4] message), and the calibrated tests and the published quarantine (21 [$-$22, 67]). The conclusions of this study do not depend on the order within these two pairs. In random subsets of three or more of the ten tuning seeds, the rule always selected the same setting of each family.
 
 \subsubsection{Held-Out Workloads and Limits of the Counter's Advantage}
@@ -369,7 +364,6 @@ Tests that use outcomes can also be exploited to deny service. A \emph{poisoning
 
 \subsection{Distribution of Service Degradation}
 \label{sec:harm}
-%%REV R1.4
 Averages over all users can conceal severe losses in a few places. We therefore recorded the block and the group of every user in 25 seeds of one-hour attacks on three shared blocks, with all four attack types, and on five attack-free days with two sign-up campaigns. The attacked blocks contained approximately 18 of the 1,200 users of each run. Groups are defined by whether a user is new or returning and whether the number can be reached on WhatsApp.
 
 Table~\ref{tab:harm} and Figure~\ref{fig:harm}a show that the average is misleading. Averaged over all users, every policy costs at most one point under attack. In the attacked blocks, the loss relative to an attack-free hour is 8 to 13 points without a policy, with the tests, or with the counter, and 62 to 65 points with the quarantine. The most affected group is that of first-time users without WhatsApp in the attacked blocks, 116 different users in the 25 seeds. Without an attack, 64.7\% of them complete. Under attack, 39.4\% complete without a policy, 43.8\% with the counter, 24.1\% with the default tests, 18.5\% with $T300$, $c0$, and less than 3\% with the quarantine. Supplementary Table~S6 presents an earlier study on ten seeds, in which the average loss in the attacked blocks was smaller (5 to 9 points without a quarantine). Supplementary Section~S8 gives the completion of every user group.
@@ -407,8 +401,10 @@ These measures belong to the trade-off between protection and availability. If o
 
 \subsection{Laboratory Measurements of the Implementation}
 \label{sec:lab}
-%%REV R1.5
 The simulator uses an in-memory store and processes one event at a time; therefore, it does not measure computational cost, concurrent operation, or recovery. We measured these properties on the implementation itself, on one machine with two virtual processors, Python 3.13, and Redis 7.0, with simulated vendors. Table~\ref{tab:lab} presents the results, and Supplementary Section~S9 presents the details. The clients, the service, and the store share the machine; therefore, the values show relative cost and correctness and not the capacity of a deployment.
+
+%%REV R2.2
+The throughput and latency measurements exclude the minimum response time and the simulated vendor delays. In operation, a reply takes at least the minimum response time, which is 400\,ms by default. When both delays were included, in the measurement of the timing side channel, the median response time of a sent message was 404\,ms, and the 95th percentile was 1,099\,ms (Supplementary Table~S16).
 
 \begin{table}[!htb]
 \caption{Laboratory measurements of the implementation.\label{tab:lab}}
@@ -418,15 +414,15 @@ The simulator uses an in-memory store and processes one event at a time; therefo
 \toprule
 \textbf{Property} & \textbf{Measurement} & \textbf{Result} \\
 \midrule
-Overhead of the policies & 4,500 messages per policy, one at a time, vendor time excluded & Median processing time of a request: 10.6\,ms without a policy; 9.1 to 10.5\,ms with one. Redis round trips per message: 87.3 without a policy and with the tests, 89.3 with the counter, 90.3 with the quarantine \\
-Throughput and latency & 2,000 HTTP requests per case; 1, 2, and 4 worker processes; 1 to 64 concurrent clients; no server error in any case & At most 76, 201, and 205 requests per second, respectively. Median latency of a sent message: 16 to 19\,ms with one client; 121\,ms with four workers and 16 clients (95th percentile 160\,ms) \\
+Overhead of the policies & 4,500 messages per policy, one at a time. \emph{Excluded: minimum response time and simulated vendor delays} & Median processing time of a request: 10.6\,ms without a policy; 9.1 to 10.5\,ms with one. Redis round trips per message: 87.3 without a policy and with the tests, 89.3 with the counter, 90.3 with the quarantine \\
+Throughput and latency & 2,000 HTTP requests per case; 1, 2, and 4 worker processes; 1 to 64 concurrent clients; no server error in any case. \emph{Excluded: minimum response time and simulated vendor delays} & At most 76, 201, and 205 requests per second, respectively. Median latency of a sent message: 16 to 19\,ms with one client; 121\,ms with four workers and 16 clients (95th percentile 160\,ms) \\
 Limits under concurrent use & Eight processes request messages for the same block or budget at the same time; 200 rounds (budget: 20) & The counter, quarantine, and hourly budget were never exceeded. Control that reads and writes a counter in two steps: exceeded in 169 of 200 rounds, up to 9 messages at a limit of 4 \\
 Recovery after a crash & 300 processes terminated at random moments while serving requests; 3,966 messages dispatched & No message was dispatched twice or without a record. No outcome was applied twice; 12 interrupted updates were completed by the recovery task. 31 reservations were left without a message; one message was never resolved \\
-Timing side channel & 3 runs of 1,200 requests per case, half of them sent; vendor time with a heavy tail (median 50\,ms) & Accuracy of an observer who separates sent from refused requests by response time (50\% is chance): 62\% with a minimum response time of 400\,ms, 54\% with 1,000\,ms, 52\% with 2,500\,ms, and 50\% with a prototype that replies before the processing ends \\
+Timing side channel & 3 runs of 1,200 requests per case, half of them sent. \emph{Included: minimum response time and simulated vendor delays} (heavy tail, median 50\,ms) & Accuracy of an observer who separates sent from refused requests by response time (50\% is chance): 62\% with a minimum response time of 400\,ms, 54\% with 1,000\,ms, 52\% with 2,500\,ms, and 50\% with a prototype that replies before the processing ends \\
 Keyed hashes in place of identifiers & The same 2,000 requests with plain and with hashed identifiers in the keys of the store & No difference in any decision and no telephone number in any key; the median processing time increased by 20\%. The audit record and the window for number patterns still contain numbers \\
 \bottomrule
 \end{tabular*}
-\tabnote{All values were obtained from one machine with two virtual processors. Round trip: one exchange between the service and the store. HTTP: Hypertext Transfer Protocol. Balanced accuracy was used for the observer, with a threshold determined on the first half of each run.}
+\tabnote{All values were obtained from one machine with two virtual processors. The minimum response time and the simulated vendor delays were set to zero in all measurements except that of the timing side channel. The throughput and latency values therefore describe the processing by the service and not the response time that a user experiences. Round trip: one exchange between the service and the store. HTTP: Hypertext Transfer Protocol. Balanced accuracy was used for the observer, with a threshold determined on the first half of each run.}
 \end{adjustwidth}
 \end{table}
 
@@ -459,7 +455,6 @@ The comparison in Section~\ref{sec:matched} rests on assumptions that need to be
 
 \subsection{External Baseline: Selection, Simplifications, and Their Influence}
 \label{sec:x0}
-%%REV R1.2
 In Protocol~3, we tuned the quarantine of \citet{zaliskyi2026ait} using the rule of the matched comparison, over thresholds of 1 to 16 messages per prefix in five minutes. The rule selected two messages for the published prefix of 1,000 numbers and six for our block of 10,000 numbers. Table~\ref{tab:matched} contains both.
 
 The first implementation simplified the original method in three ways. It used fixed five-minute windows aligned with the clock, although the paper also evaluated rolling windows. It used one threshold, although the paper described different thresholds for day and night. It counted messages, although the paper also described a count of distinct recipients. We justified the last simplification by the fact that almost every simulated message goes to a different number, but we had not measured the influence of any of them. We have now implemented the three options. Table~\ref{tab:variants} reports each option with the threshold that the same rule selected for it among 2, 3, and 4, on a day with a varying rate. As in the example of the original paper, the night threshold was half the day threshold.
@@ -496,14 +491,12 @@ A block must cover the number ranges of the attacker (Supplementary Table~S9). O
 
 \subsection{Daily Traffic Pattern and Campaigns}
 \label{sec:x4}
-%%REV R1.1
 We replaced the stationary stream of requests by a day with high and low hours, and by the same day with two sign-up campaigns of one hour at four times the rate (Supplementary Section~S6.4). The tests evaluate conversion and not volume, and the benign cost of the default tests remained at 0.01 points or less. The counter, whose quota had been fitted to the stationary stream, cost 0.04 points on that stream, 0.12 on the varying day, and 1.03 [0.97, 1.09] with campaigns. The published quarantine cost 0.18, 0.35, and 2.62 [2.51, 2.74] points. A quota or threshold fitted to average traffic therefore penalizes the users of a campaign for the increase that the campaign causes.
 
 The settings that the equivalent calibration added were also selected on stationary traffic. On campaign days, the counter with four messages in 20 minutes cost 2.83 [2.78, 2.90] points, and the quarantine with five messages per block cost 28.3 [26.9, 29.8] points. The settings of the strict level cost 1.08 and 13.9 points on the same days. Therefore, a calibration should include the campaigns that a service expects.
 
 \subsection{Day-Long Attacks}
 \label{sec:x5}
-%%REV R1.3
 Table~\ref{tab:x5} extends five attackers to a full day, with users on 200 blocks and the concentrated attackers on three blocks of their own. Type HL varied most between seeds; therefore, we added five seeds for the present revision, and its results now rest on ten.
 Even without a destination policy, the risk score and the denial of keys with low conversion limited type NV to 1,034 [646, 1,792] messages per day. Type HL is not affected by these layers. Without a destination policy, 47,429 [36,855, 57,571] of its 48,266 requests per day led to a message. The default tests limited it to 19,449 [17,291, 21,481] messages, the counter to 2,489 [2,304, 2,666], and the published quarantine to 100 [84, 124].
 
@@ -546,7 +539,6 @@ Supplementary Section~S6 describes five further studies, whose results are prese
 
 \subsection{What the Evidence Supports}
 \label{sec:recommend}
-%%REV R1.7
 This section separates the findings that the simulations support directly from the strategies that we consider reasonable but did not evaluate. None of the statements has been tested on real traffic.
 
 \subsubsection{Findings Supported by the Simulations}
@@ -576,7 +568,6 @@ The following proposals extend the findings but have no simulation results.
 
 \subsection{Illustrative Cost Scenarios}
 \label{sec:cost}
-%%REV R1.6
 All amounts in this section are illustrative. They translate simulated quantities into money under assumed prices and are not estimates for any service.
 
 \textit{Price of messages.} The price of a message depends on the destination, vendor, and date. The simulator was calibrated with a list price of \$0.1422 per message to Saudi Arabia, and in November 2026 the same vendor listed \$0.1949~\citep{twilio_sms_price}. Therefore, we use a range from \$0.05 to \$0.30. In this range, one day of an attack of type HL without a destination policy costs between \$2,371 and \$14,229.
@@ -588,6 +579,9 @@ Let $a$ be the share of days with an attack, $p$ the price of a message, and $\D
 a\,p\,\Delta L \;>\; v\,\Delta C + p_c\,\Delta Q + p_w\,\Delta W + F .
 \label{eq:cost}
 \end{equation}
+
+%%REV R2.3
+Equation~\eqref{eq:cost} rests on four simplifying assumptions. First, the right-hand side is measured on ordinary days and charged on every day; thus, the policy is assumed to cost the same on ordinary days and on attack days. Second, all attack days are alike: one attack of type HL lasts the entire day on three blocks that contain no legitimate users, and the attacker neither adapts to the policy nor ends the attack early. Third, the traffic of ordinary days is stationary; the cost of campaign days is reported separately and does not enter the equation. Fourth, all costs are linear: prices are constant, every lost registration has the same value and is not recovered later, and the cost of operation does not depend on attacks. The first assumption can be relaxed. If $\Delta D$ is the additional defensive cost on an attack day compared with an ordinary day, the left-hand side becomes $a\,(p\,\Delta L - \Delta D)$.
 
 \begin{table}[!htb]
 \caption{Illustrative cost scenarios: quantities per day and break-even share of attack days.\label{tab:cost}}
@@ -602,35 +596,34 @@ a\,p\,\Delta L \;>\; v\,\Delta C + p_c\,\Delta Q + p_w\,\Delta W + F .
 \tablerows{tables/cost.tex}
 \bottomrule
 \end{tabular*}
-\tabnote{Messages avoided: on a day with an attack of type HL, relative to no policy (ten seeds). Ordinary: attack-free day with 28,827 users (ten seeds). Campaign: attack-free day with two campaigns and 39,530 users (five seeds). Other channel: messages sent by WhatsApp on the campaign day; there are none on an ordinary day. Break-even share: share of attack days above which Equation~\eqref{eq:cost} holds, for ordinary days. Scenario A: $p = \$0.05$, $v = \$20$, $F = \$100$; B: $p = \$0.1949$, $v = \$5$, $F = \$100$; C: $p = \$0.30$, $v = \$1$, $F = \$10$.}
+\tabnote{Messages avoided: on a day with an attack of type HL, relative to no policy (ten seeds). Ordinary: attack-free day with 28,827 users (ten seeds). Campaign: attack-free day with two campaigns and 39,530 users (five seeds). Other channel: messages sent by WhatsApp on the campaign day; there are none on an ordinary day. Break-even share: share of attack days above which Equation~\eqref{eq:cost} holds, with the defensive cost of an ordinary day charged on every day; the text gives the effect of higher costs on attack days. Scenario A: $p = \$0.05$, $v = \$20$, $F = \$100$; B: $p = \$0.1949$, $v = \$5$, $F = \$100$; C: $p = \$0.30$, $v = \$1$, $F = \$10$.}
 \end{adjustwidth}
 \end{table}
 
-Table~\ref{tab:cost} shows that the assessment depends on the scenario. In scenario~B, the counter reduces the total cost if attacks occur on more than 2.0\% of the days, and the tests if they occur on more than 2.1\%. In scenario~A, with inexpensive messages and valuable registrations, these shares are 17.3\% and 10.9\%. The tests are then preferable when attacks are rare, because they cost users less. In scenario~C, every policy reduces the total cost if attacks occur on at least 0.6\% of the days. The quarantine on blocks has the lowest shares, because it costs nothing on ordinary days, but campaigns reverse this result.
+Table~\ref{tab:cost} shows that the assessment depends on the scenario. In scenario~B, the counter reduces the total cost if attacks occur on more than 2.0\% of the days, and the tests if they occur on more than 2.1\%. In scenario~A, with inexpensive messages and valuable registrations, these shares are 17.3\% and 10.9\%. The tests are then preferable when attacks are rare, because they cost users less. In scenario~C, every policy reduces the total cost if attacks occur on at least 0.6\% of the days. The quarantine on blocks has the lowest shares, because it costs nothing on ordinary days, but its costs on attack days and during campaigns change this result.
+
+%%REV R2.3
+We examined the first assumption with recorded runs of Protocol~4, in which the same five days were simulated without an attack and with an attack of type HL on three blocks that users share. The attack lasted one hour. For the tests and the counter, the assumption held in these runs. Relative to no policy, the tests lost 2.8 registrations on an attack day and 2.6 on the same day without the attack, and the counter lost 20.8 and 19.6. Even at \$20 per registration, $\Delta D$ is only \$4 and \$24, and the break-even shares increase by at most 0.2 percentage points. For the quarantine, it did not hold, because a quarantined prefix remains closed to all of its users for 24 hours. The published form lost 354 registrations on an attack day and 61 without the attack, and the quarantine on blocks lost 293 and none. In scenario~B, their shares increase from 4.9\% to 5.9\% and from 1.1\% to 1.3\%. In scenario~A, $\Delta D$ is approximately \$5,870 and exceeds the value of the avoided messages (\$2,370); therefore, neither form reduces the total cost at any frequency of attacks. Table~\ref{tab:cost} thus favors the quarantine. A longer attack on shared blocks may also increase the cost of the tests and the counter, which we did not measure.
 
 On one campaign day, the counter loses 425 registrations, and the quarantine on blocks loses 5,512. At \$20 per registration, these losses are approximately \$8,500 and \$110,000. The first amount is similar to the value of the messages that the counter avoids on one attack day at \$0.1949 (\$8,759). Therefore, a service should compute this balance with its own prices, conversion rates, and frequency of attacks. The scenarios omit further effects, such as refunds by a vendor and the cost of customer support.
 
 \subsection{Deployment Considerations}
 \label{sec:ops}
-%%REV R1.5
 \textit{Atomicity and recovery.} Step~11 is a sequence of operations and not one transaction. The slot of the block, the hourly count, and the expenditure are each reserved atomically; the audit record, the entry for the code, and the dispatch follow. The laboratory test with forced terminations confirmed that a crash can leave a reservation without a message, and that no message is sent twice. A production system should write the reservations, the audit record, and the intention to send in one transaction. It should then pass these intentions to the vendor from a queue, with the message identifier as a key that prevents duplicates. We did not implement this design.
 
-%%REV R1.9
 \textit{Timing side channel.} The accuracy of an observer depends on the mixture of requests: it was 62\% in the measurement of Section~\ref{sec:lab} and 88\% in an earlier one (Supplementary Section~S9). A longer minimum or an early reply reduced it to values near chance in the laboratory. We do not claim that either measure eliminates the channel. Other observers could use more replies, more features, or the arrival of the message itself. The early reply also requires a second path to deliver a challenge to the client. The simulated attacker already knows every threshold; therefore, this channel does not affect the results.
 
-%%REV R1.5
 \textit{Privacy and data minimization.} The implementation stores more personal data than the policies require: an audit record per message for 30 days, counts per key for 25 hours, and a set of trusted numbers without expiry. A deployment can replace the identifiers in the keys by hashes with a secret that is changed regularly. In the laboratory, this did not change any decision and increased the median processing time by 20\%. It does not cover the audit record, whose retention should be shortened and whose content should be encrypted. Destination policies also challenge or refuse people because of the actions of strangers in the same block. The General Data Protection Regulation (GDPR)~\citep{gdpr2016}, whose Recital~47 names fraud prevention as a legitimate interest, and the Personal Data Protection Law (PDPL) of Saudi Arabia require a legal basis for such processing. A deployment therefore needs a stated purpose, a retention schedule, and a way for a refused user to reach a person.
 
 \subsection{Limitations}
 \label{sec:limits}
-%%REV R1.3, R1.5
 \textit{Simulation.} All traffic is simulated in the numbering plan of one country, and parameters are assumed where no measurement exists. The attackers follow scripts; therefore, their leakage is not an upper bound on what an adaptive attacker can obtain. Some results follow from the generator: a complete list of premium prefixes, an attacker on hosting networks that solves no challenge, and returning users who always present verified history.
 
-\textit{Design of the studies.} We wrote all protocols for our own generator, and Protocols~2 to~4 with knowledge of earlier results. The equivalent calibration removes the asymmetry between the policies but not the dependence on the four attack types and on the stationary traffic for which the settings were selected. The principal comparison uses 50 seeds, but the other studies use 5 to 30, and two close pairs in the ranking are not separated even by 50 seeds. The groups of the most affected users are small.
+\textit{Design of the studies.} We wrote all protocols for our own generator, and Protocols~2 to~4 with knowledge of earlier results. The equivalent calibration gives each family the same number of settings but not the same coverage of its parameter space. It also does not remove the dependence on the four attack types and on the stationary traffic for which the settings were selected. The principal comparison uses 50 seeds, but the other studies use 5 to 30, and two close pairs in the ranking are not separated even by 50 seeds. The groups of the most affected users are small.
 
 \textit{Policies not evaluated.} Quotas per client, expenditure limits, expiry of trust, other sequential statistics, and supervised detection are beyond the scope of this study.
 
-\textit{Implementation.} The implementation is a research prototype. Its vendor adapters have not been tested against live services. The laboratory measurements used one machine with a single Redis instance. They do not cover clusters, network partitions, replication delays, or the failure of the store itself. The cost scenarios depend on the prices and values that every service must replace with its own.
+\textit{Implementation.} The implementation is a research prototype. Its vendor adapters have not been tested against live services. The laboratory measurements used one machine with a single Redis instance. They do not cover clusters, network partitions, replication delays, or the failure of the store itself. The cost scenarios depend on the assumptions of Equation~\eqref{eq:cost} and on prices and values that every service must replace with its own.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusions}

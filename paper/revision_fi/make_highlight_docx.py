@@ -1,16 +1,19 @@
-"""Usage: python3 make_highlight_docx.py NEW.docx SUBMITTED.docx OUT.docx
+"""Usage: python3 make_highlight_docx.py NEW.docx SUBMITTED.docx OUT.docx [round2]
+With round2, tables are compared cell by cell instead of being marked as a whole.
 Highlighted Word version: the clean Word file, with every word that the submitted Word file did not have at that place in yellow."""
 import copy, difflib, re, sys
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-new_path, old_path, out = sys.argv[1:4]
+new_path, old_path, out = sys.argv[1:4]; ROUND2 = 'round2' in sys.argv[4:]
 old, new = Document(old_path), Document(new_path)
 W=lambda s: re.findall(r'\S+|\s+', s)
 norm=lambda s: re.sub(r'\s+',' ',s).strip()
 def runs(p): return [r for r in p._p.iter(qn('w:r')) if r.find(qn('w:t')) is not None]
 def text(p): return ''.join(t.text or '' for r in runs(p) for t in r.findall(qn('w:t')))
 OLD=[norm(text(p)) for p in old.paragraphs if norm(text(p))]
+if ROUND2: OLD+=sorted({norm(text(p)) for t in old.tables for r in t.rows for c in r.cells for p in c.paragraphs if norm(text(p))})
+SAME=set(OLD) if ROUND2 else set()
 OLDW=[x.split() for x in OLD]; SETS=[set(w) for w in OLDW]
 def best(words):
     if not words: return None
@@ -27,7 +30,7 @@ def mark(r):
         (after[0].addprevious(h) if after else pr.append(h))
 def highlight(p):
     rs=runs(p); full=text(p)
-    if not norm(full): return 0
+    if not norm(full) or norm(full) in SAME: return 0
     toks=[(m.group(0),m.start(),m.end()) for m in re.finditer(r'\S+',full)]
     b=best([t[0] for t in toks]); keep=[False]*len(toks)
     if b is not None:
@@ -58,6 +61,7 @@ for t in new.tables[:-1]:                                          # tables were
     for row in t.rows:
         for c in row.cells:
             for p in c.paragraphs:
+                if ROUND2: n+=highlight(p); continue
                 for r in runs(p): mark(r); n+=1
 oa={norm(c.text) for r in old.tables[-1].rows for c in r.cells}
 for row in new.tables[-1].rows:                                    # abbreviation and meaning, in two pairs of columns

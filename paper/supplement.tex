@@ -476,7 +476,7 @@ Policy & WhatsApp & none & WhatsApp & none & WhatsApp & none & NV & IV & HL & CB
 \label{sec:labdetail}
 All measurements use release 2.11.0 with Redis~7.0 on one machine with two virtual processors and Python~3.13 (\texttt{scripts/\allowbreak lab\_measurements.py}). The vendors are simulated.
 
-\textit{Overhead.} For Table~\ref{tab:laboverhead}, requests were processed one at a time in three rounds of 1,500 per policy, with the policies in random order. Each request used a different block, so that no policy acted and only its own cost was measured. The differences between the policies are within the variation of the measurement.
+\textit{Overhead.} For Table~\ref{tab:laboverhead}, requests were processed one at a time in three rounds of 1,500 per policy, with the policies in random order and with the minimum response time and the vendor time set to zero. Each request used a different block, so that no policy acted and only its own cost was measured. The differences between the policies are within the variation of the measurement.
 
 \begin{table}[!t]
 \caption{Processing time per operation (ms) and use of the store per message.}
